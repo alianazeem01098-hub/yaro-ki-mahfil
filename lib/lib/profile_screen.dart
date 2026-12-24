@@ -1,0 +1,11 @@
+import 'package:flutter/material.dart';
+class ProfileScreen extends StatelessWidget{
+  @override Widget build(BuildContext c){
+    return ListView(padding:EdgeInsets.all(16),children:[
+      Center(child:Column(children:[CircleAvatar(radius:45,backgroundColor:Colors.purple,child:Icon(Icons.person,size:60,color:Colors.white)),SizedBox(height:10),Text('love kush',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.bold)),Text('ID 20007',style:TextStyle(color:Colors.white70)),SizedBox(height:8),Row(mainAxisAlignment:MainAxisAlignment.center,children:[Container(padding:EdgeInsets.symmetric(horizontal:10,vertical:4),decoration:BoxDecoration(color:Colors.amber,borderRadius:BorderRadius.circular(12)),child:Text('Lv 1',style:TextStyle(fontWeight:FontWeight.bold))),SizedBox(width:8),Container(padding:EdgeInsets.symmetric(horizontal:10,vertical:4),decoration:BoxDecoration(color:Colors.amber,borderRadius:BorderRadius.circular(12)),child:Text('VIP',style:TextStyle(fontWeight:FontWeight.bold)))])])),
+      SizedBox(height:16),Row(children:[Expanded(child:Container(padding:EdgeInsets.all(14),decoration:BoxDecoration(color:Colors.white10,borderRadius:BorderRadius.circular(12)),child:Text('💎 Diamonds\n1,250',textAlign:TextAlign.center,style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold)))),SizedBox(width:12),Expanded(child:Container(padding:EdgeInsets.all(14),decoration:BoxDecoration(color:Colors.white10,borderRadius:BorderRadius.circular(12)),child:Text('🪙 Coins\n850',textAlign:TextAlign.center,style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold))))]),
+      SizedBox(height:16),Text('My Grid',style:TextStyle(color:Colors.white,fontSize:18,fontWeight:FontWeight.bold)),
+      SizedBox(height:10),GridView.count(shrinkWrap:true,physics:NeverScrollableScrollPhysics(),crossAxisCount:4,children:['🎥 Videos','🖼️ Photos','❤️ Liked','🔖 Saved','🎁 Gifts','⭐ Favorites','👥 Following','👁️ Views'].map((e)=>Card(color:Colors.white10,child:Center(child:Text(e,textAlign:TextAlign.center,style:TextStyle(color:Colors.white))))).toList()),
+    ]);
+  }
+}
