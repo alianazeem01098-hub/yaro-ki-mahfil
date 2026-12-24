@@ -13,6 +13,7 @@ jobs:
           find lib -type f | sort
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.24.5'
           channel: stable
       - run: |
           rm -rf /tmp/app
