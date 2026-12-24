@@ -6,7 +6,7 @@ class RoomVoice extends StatelessWidget {
   Widget build(BuildContext context) {
     return ZegoUIKitPrebuiltLiveAudioRoom(
       appID: 542867046,
-      appSign: 'PASTE_TERA_APPSIGN_YAHAN',
+      appSign: '030e8cf7dbc674f8377c943f3c43a20b29aff8a02a4a0aba7d9a6bb3c60654c1',
       userID: 'user_${DateTime.now().millisecondsSinceEpoch}',
       userName: 'Lucky',
       roomID: 'mahfil_room_1',
