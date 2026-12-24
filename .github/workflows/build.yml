@@ -12,7 +12,7 @@ jobs:
           java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.35.4'
+          flutter-version: '3.32.8'
           channel: stable
       - run: |
           rm -rf /tmp/app
@@ -20,7 +20,7 @@ jobs:
           cp -r lib/* /tmp/app/lib/
           cp -r assets /tmp/app/ 2>/dev/null || true
           cd /tmp/app
-          flutter pub add zego_uikit_prebuilt_live_audio_room:3.16.12
+          flutter pub add zego_uikit_prebuilt_live_audio_room:3.14.0
           flutter pub get
           flutter build apk --release
       - uses: actions/upload-artifact@v4
