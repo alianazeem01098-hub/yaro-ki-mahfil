@@ -26,11 +26,10 @@ jobs:
           cp -r assets /tmp/app/ 2>/dev/null || true
           cd /tmp/app
           flutter pub add zego_uikit_prebuilt_live_audio_room:3.14.0
-          printf "\ndependency_overrides:\n  file_picker: 8.0.6\n  package_info_plus: 6.0.0\n  connectivity_plus: 6.0.5\n  device_info_plus: 10.1.2\n  wakelock_plus: 1.2.8\n  wakelock: 0.6.2\n" >> pubspec.yaml
+          printf "\ndependency_overrides:\n  file_picker: 6.2.1\n  package_info_plus: 6.0.0\n  connectivity_plus: 6.0.5\n  device_info_plus: 10.1.2\n  wakelock_plus: 1.2.8\n" >> pubspec.yaml
           flutter pub get
           echo "PATCHING PLUGINS..."
           find ~/.pub-cache -path "*wakelock_plus*/android/build.gradle" -exec sed -i 's/compileSdkVersion.*/compileSdkVersion 34/' {} \;
-          find ~/.pub-cache -path "*wakelock_plus*/android/build.gradle" -exec grep -q "compileSdkVersion" {} \; || echo "PATCH DONE"
           flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
