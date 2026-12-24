@@ -11,6 +11,10 @@ jobs:
           echo "CLEANING..."
           find lib -depth -name "* *" -exec bash -c 'mv "$1" "${1// /_}"' _ {} \;
           find lib -type f | sort
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.24.5'
