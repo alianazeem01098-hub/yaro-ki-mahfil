@@ -1,6 +1,4 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -11,17 +9,27 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   String name = "love kush";
   String myId = "20007";
-  File? dp;
-  List<File?> dps = List.filled(8, null);
+  String dp = "https://i.pravatar.cc/300?img=12";
+  List<String> dps = [
+    "https://i.pravatar.cc/300?img=12",
+    "https://i.pravatar.cc/300?img=32",
+    "https://i.pravatar.cc/300?img=47",
+    "https://i.pravatar.cc/300?img=5",
+    "https://i.pravatar.cc/300?img=8",
+    "https://i.pravatar.cc/300?img=15",
+    "https://i.pravatar.cc/300?img=22",
+    "https://i.pravatar.cc/300?img=68",
+  ];
 
-  Future<void> pickDP({int? index}) async {
-    final XFile? x = await ImagePicker().pickImage(source: ImageSource.gallery);
-    if (x == null) return;
-    setState(() {
-      dp = File(x.path);
-      if (index != null) dps[index] = File(x.path);
-      if (index == null) dps[0] = File(x.path);
-    });
+  void pickDP() {
+    showDialog(context: context, builder: (_) => AlertDialog(
+      title: Text("DP Chuno"),
+      content: SizedBox(width: 300, height: 300, child: GridView.count(crossAxisCount: 4, children: dps.map((u) => GestureDetector(
+        onTap: () { setState(() => dp = u); Navigator.pop(context); },
+        child: Padding(padding: EdgeInsets.all(4), child: ClipOval(child: Image.network(u, fit: BoxFit.cover))),
+      )).toList())),
+      actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text("Band"))],
+    ));
   }
 
   void editName() {
@@ -36,12 +44,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     ));
   }
 
-  Widget dpCircle(File? f, double s) {
-    return Container(
-      width: s, height: s,
+  Widget dpCircle(String u, double s) {
+    return Container(width: s, height: s,
       decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.pinkAccent, width: 2)),
-      child: ClipOval(child: f != null ? Image.file(f, fit: BoxFit.cover) : Image.network("https://i.pravatar.cc/300?img=12", fit: BoxFit.cover)),
-    );
+      child: ClipOval(child: Image.network(u, fit: BoxFit.cover)));
   }
 
   Widget box(String t, IconData i) {
@@ -64,7 +70,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Stack(alignment: Alignment.topRight, children: [
             Stack(alignment: Alignment.bottomRight, children: [
               Container(padding: EdgeInsets.all(4), decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.amber, width: 3)), child: dpCircle(dp, 130)),
-              GestureDetector(onTap: () => pickDP(), child: CircleAvatar(backgroundColor: Colors.pink, child: Icon(Icons.camera_alt, color: Colors.white))),
+              GestureDetector(onTap: pickDP, child: CircleAvatar(backgroundColor: Colors.pink, child: Icon(Icons.camera_alt, color: Colors.white))),
             ]),
             Text("👑", style: TextStyle(fontSize: 32)),
           ]),
@@ -84,7 +90,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           SizedBox(height: 16),
           Padding(padding: EdgeInsets.symmetric(horizontal: 14), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text("Meri 8 DP  👑", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), Text("View All >", style: TextStyle(color: Colors.pinkAccent))])),
           SizedBox(height: 8),
-          SizedBox(height: 60, child: ListView.builder(scrollDirection: Axis.horizontal, itemCount: 8, itemBuilder: (_, i) => Padding(padding: EdgeInsets.symmetric(horizontal: 4), child: GestureDetector(onTap: () => pickDP(index: i), child: dpCircle(dps[i], 55))))),
+          SizedBox(height: 60, child: ListView.builder(scrollDirection: Axis.horizontal, itemCount: 8, itemBuilder: (_, i) => Padding(padding: EdgeInsets.symmetric(horizontal: 4), child: GestureDetector(onTap: pickDP, child: dpCircle(dps[i], 55))))),
           SizedBox(height: 14),
           Padding(padding: EdgeInsets.symmetric(horizontal: 14), child: Row(children: [
             Expanded(child: Container(padding: EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.white.withOpacity(0.08), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.amber.withOpacity(0.4))), child: Row(children: [Text("💎", style: TextStyle(fontSize: 30)), SizedBox(width: 8), Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text("Diamonds", style: TextStyle(color: Colors.white70)), Text("1250", style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold))])]))),
