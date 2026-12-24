@@ -6,11 +6,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Get rid of spaces in filenames
-        run: |
-          echo "CLEANING..."
-          find lib -depth -name "* *" -exec bash -c 'mv "$1" "${1// /_}"' _ {} \;
-          find lib -type f | sort
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
@@ -22,14 +17,11 @@ jobs:
       - run: |
           rm -rf /tmp/app
           flutter create /tmp/app
-          cp -r lib /tmp/app/ 2>/dev/null || true
+          cp -r lib/* /tmp/app/lib/
           cp -r assets /tmp/app/ 2>/dev/null || true
           cd /tmp/app
           flutter pub add zego_uikit_prebuilt_live_audio_room:3.14.0
-          printf "\ndependency_overrides:\n  file_picker: 6.2.1\n  package_info_plus: 6.0.0\n  connectivity_plus: 6.0.5\n  device_info_plus: 10.1.2\n  wakelock_plus: 1.2.8\n" >> pubspec.yaml
           flutter pub get
-          echo "PATCHING PLUGINS..."
-          find ~/.pub-cache -path "*wakelock_plus*/android/build.gradle" -exec sed -i 's/compileSdkVersion.*/compileSdkVersion 34/' {} \;
           flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
