@@ -21,7 +21,6 @@ jobs:
           cp -r assets /tmp/app/ 2>/dev/null || true
           cd /tmp/app
           flutter pub add zego_uikit_prebuilt_live_audio_room
-          flutter pub add image_picker:1.0.4
           flutter pub get
           flutter build apk --release
       - uses: actions/upload-artifact@v4
