@@ -3,6 +3,7 @@ import 'dart:async';
 class RoomScreen extends StatefulWidget{State<RoomScreen> createState()=>_R();}
 class _R extends State<RoomScreen>{
 bool micMute=false; bool seatLock=false; int seats=8; Color bg=Color(0xFF2A0A4A);
+int mySeat=-1;
 String myDp='L'; String roomBgName='Purple';
 List<Map> chats=[{'n':'Sana','t':'Hello everyone!','d':'S'}];
 List<Map> gifters=[{'n':'Sana','g':1250,'d':'S'},{'n':'Rahul','g':850,'d':'R'},{'n':'Kanha','g':600,'d':'K'}];
@@ -25,25 +26,18 @@ void openGifters(){showModalBottomSheet(context:context,backgroundColor:Color(0x
 void openGiftBox(){showModalBottomSheet(context:context,backgroundColor:Color(0xFF1A0B2E),builder:(c)=>Container(padding:EdgeInsets.all(16),child:Wrap(spacing:12,children:gifts.map((g)=>GestureDetector(onTap:(){Navigator.pop(context); sendGift(g,'Sana');},child:Container(padding:EdgeInsets.all(16),decoration:BoxDecoration(color:Colors.white12,borderRadius:BorderRadius.circular(12)),child:Text(g,style:TextStyle(fontSize:30))))).toList())));}
 @override Widget build(BuildContext c){
 return Scaffold(backgroundColor:bg,body:Column(children:[
-// TOP BAR
 Padding(padding:EdgeInsets.all(12),child:Row(children:[
   GestureDetector(onTap:openSettings,child:CircleAvatar(radius:26,backgroundColor:Colors.amber,child:Text(myDp,style:TextStyle(fontSize:22,fontWeight:FontWeight.bold)))),
   SizedBox(width:8),Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Mahfil Room',style:TextStyle(color:Colors.white,fontSize:18,fontWeight:FontWeight.bold)),Text('ID: 88210',style:TextStyle(color:Colors.white70))]),
   Spacer(),
-  // TOP 3 GIFTER
   GestureDetector(onTap:openGifters,child:Row(children:gifters.take(3).map((g)=>Padding(padding:EdgeInsets.only(left:4),child:CircleAvatar(radius:16,backgroundColor:Colors.pink,child:Text(g['d'],style:TextStyle(color:Colors.white))))).toList())),
 ])),
-// PK + SEATS
 if(pkOn) Container(padding:EdgeInsets.all(8),margin:EdgeInsets.symmetric(horizontal:12),decoration:BoxDecoration(color:Colors.red,borderRadius:BorderRadius.circular(10)),child:Row(mainAxisAlignment:MainAxisAlignment.center,children:[Text('PK LIVE  ${pkSec~/60}:${(pkSec%60).toString().padLeft(2,'0')}',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold)),SizedBox(width:10),GestureDetector(onTap:(){pkTimer?.cancel(); setState(()=>pkOn=false);},child:Text('STOP',style:TextStyle(color:Colors.white))) ])),
 Padding(padding:EdgeInsets.all(12),child:Row(children:[TextButton(onPressed:()=>startPk(10),child:Text('PK 10 Min',style:TextStyle(color:Colors.white))),TextButton(onPressed:()=>startPk(4),child:Text('PK 4 Min',style:TextStyle(color:Colors.white))),TextButton(onPressed:()=>startPk(6),child:Text('PK 6 Min',style:TextStyle(color:Colors.white)))])),
-Wrap(spacing:12,runSpacing:12,children:List.generate(seats,(i)=>Column(children:[CircleAvatar(radius:28,backgroundColor:i==0?Colors.amber:Colors.white24,child:Icon(Icons.person,color:Colors.white)),Text(i==0?'Host':'${i+1} ${seatLock?'🔒':'Empty'}',style:TextStyle(color:Colors.white))]))),
-// BIG GIFT ANIMATION
+Wrap(spacing:12,runSpacing:12,children:List.generate(seats,(i)=>GestureDetector(onTap:(){if(seatLock&&i!=0)return; setState(()=>mySeat=mySeat==i?-1:i);},child:Column(children:[CircleAvatar(radius:28,backgroundColor:mySeat==i?Colors.green:i==0?Colors.amber:Colors.white24,child:mySeat==i?Text(myDp,style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:20)):Icon(Icons.person,color:Colors.white)),Text(mySeat==i?'You':i==0?'Host':'${i+1} ${seatLock?'🔒':'Empty'}',style:TextStyle(color:Colors.white))])))),
 if(bigGift.isNotEmpty) Container(padding:EdgeInsets.all(16),child:Text(bigGift,style:TextStyle(fontSize:32,color:Colors.white))),
-// CHAT LIST
 Expanded(child:ListView(children:chats.map((m)=>ListTile(leading:CircleAvatar(child:Text(m['d'])),title:Text(m['n'],style:TextStyle(color:Colors.amber,fontSize:12)),subtitle:Text(m['t'],style:TextStyle(color:Colors.white)))).toList())),
-// CHAT INPUT
 Padding(padding:EdgeInsets.all(8),child:Row(children:[Expanded(child:TextField(controller:tc,decoration:InputDecoration(hintText:'Say something...',hintStyle:TextStyle(color:Colors.white54),filled:true,fillColor:Colors.white12,border:OutlineInputBorder(borderRadius:BorderRadius.circular(20),borderSide:BorderSide.none)))),IconButton(onPressed:sendChat,icon:Icon(Icons.send,color:Colors.white)) ])),
-// BOTTOM BUTTONS
 Padding(padding:EdgeInsets.only(bottom:12),child:Row(mainAxisAlignment:MainAxisAlignment.spaceAround,children:[
   _btn(Icons.mic,micMute?'Mute':'Mic',(){setState(()=>micMute=!micMute);}),
   _btn(Icons.card_giftcard,'Gift',openGiftBox),
