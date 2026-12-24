@@ -16,9 +16,9 @@ jobs:
         with:
           flutter-version: '3.27.0'
           channel: 'stable'
-      - run: cp lib/main.dart /tmp/main.dart
+      - run: cp -r lib /tmp/lib_backup
       - run: flutter create --project-name yarokimahfil --org com.example --platforms android .
-      - run: cp /tmp/main.dart lib/main.dart
+      - run: rm -rf lib && cp -r /tmp/lib_backup lib
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
