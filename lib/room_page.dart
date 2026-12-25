@@ -13,6 +13,11 @@ class _RoomPageState extends State<RoomPage> {
   int seatCount = 8;
   bool isMuted = false;
   bool isPkOn = false;
+  int pkMinutes = 10;
+  int pkSecondsLeft = 0;
+  String bigGift = '';
+  String bigEmoji = '';
+  int bigEmojiSeat = 0;
   List<String> gifters = ['A', 'S', 'N'];
   List<String> members = ['love kush (Host)', 'Ayesha', 'Bilal', 'Noor'];
   List<String> blocked = ['Fake User 1'];
@@ -185,7 +190,86 @@ class _RoomPageState extends State<RoomPage> {
         height: 40,
         margin: const EdgeInsets.only(right: 8),
         decoration: BoxDecoration(
-            color: c, shape: BoxShape.circle, border: Border.all(color: Colors.grey)),
+            color: c,
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.grey)),
+      ),
+    );
+  }
+
+  void openPk() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) {
+        return Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('PK Time Set Karo',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 6),
+              const Text('Kitne minute ka PK karna hai?',
+                  style: TextStyle(color: Colors.grey)),
+              const SizedBox(height: 14),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _pkBtn(10),
+                  _pkBtn(20),
+                  _pkBtn(40),
+                  _pkBtn(60),
+                ],
+              ),
+              const SizedBox(height: 14),
+              const Text('PK me 2 team banti hai - Left VS Right',
+                  style: TextStyle(color: Colors.grey)),
+              const SizedBox(height: 10),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _pkBtn(int m) {
+    bool sel = pkMinutes == m && isPkOn;
+    return GestureDetector(
+      onTap: () {
+        Navigator.pop(context);
+        setState(() {
+          pkMinutes = m;
+          isPkOn = true;
+          pkSecondsLeft = m * 60;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('PK Shuru - $m Minutes')));
+      },
+      child: Container(
+        width: 65,
+        height: 65,
+        decoration: BoxDecoration(
+            color: sel ? Colors.red : Colors.orange.shade50,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Colors.orange, width: 2)),
+        child: Center(
+            child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text('$m',
+                style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: sel ? Colors.white : Colors.orange)),
+            Text('Min',
+                style: TextStyle(
+                    color: sel ? Colors.white : Colors.orange,
+                    fontWeight: FontWeight.bold)),
+          ],
+        )),
       ),
     );
   }
@@ -202,26 +286,29 @@ class _RoomPageState extends State<RoomPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Gift Bhejo',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const Text('Real Gift Bhejo',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 6),
+              const Text('Gift seat pe baithe hue ke paas bada hokar jayega',
+                  style: TextStyle(color: Colors.grey)),
               const SizedBox(height: 12),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  _giftBtn('Rose'),
-                  _giftBtn('Heart'),
-                  _giftBtn('Crown'),
-                  _giftBtn('Diamond'),
+                  _giftBtn('Rose', '10'),
+                  _giftBtn('Heart', '20'),
+                  _giftBtn('Crown', '100'),
+                  _giftBtn('Diamond', '500'),
                 ],
               ),
               const SizedBox(height: 12),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  _giftBtn('Gift'),
-                  _giftBtn('Fire'),
-                  _giftBtn('Star'),
-                  _giftBtn('Coin'),
+                  _giftBtn('Car', '1000'),
+                  _giftBtn('Castle', '5000'),
+                  _giftBtn('Rocket', '2000'),
+                  _giftBtn('Lion', '10000'),
                 ],
               ),
             ],
@@ -231,26 +318,42 @@ class _RoomPageState extends State<RoomPage> {
     );
   }
 
-  Widget _giftBtn(String name) {
+  Widget _giftBtn(String name, String coins) {
     return GestureDetector(
       onTap: () {
         Navigator.pop(context);
         setState(() {
+          bigGift = name;
           if (!gifters.contains('You')) gifters.insert(0, 'You');
         });
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Gift bheja: $name')));
+        Future.delayed(const Duration(seconds: 3), () {
+          if (mounted) {
+            setState(() {
+              bigGift = '';
+            });
+          }
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('$name Gift bheja - $coins Coins')));
       },
       child: Container(
-        width: 65,
-        height: 65,
+        width: 70,
+        height: 78,
         decoration: BoxDecoration(
-            color: Colors.purple.shade50,
-            borderRadius: BorderRadius.circular(12)),
-        child: Center(
-            child: Text(name,
-                style: const TextStyle(fontWeight: FontWeight.bold),
-                textAlign: TextAlign.center)),
+            color: Colors.pink.shade50,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.pink.shade100)),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.card_giftcard, color: Colors.pink, size: 30),
+            const SizedBox(height: 4),
+            Text(name,
+                style: const TextStyle(fontWeight: FontWeight.bold)),
+            Text('$coins Coins',
+                style: const TextStyle(fontSize: 11, color: Colors.grey)),
+          ],
+        ),
       ),
     );
   }
@@ -259,16 +362,39 @@ class _RoomPageState extends State<RoomPage> {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (ctx) {
         return Padding(
           padding: const EdgeInsets.all(16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              _emojiBtn('Smile'),
-              _emojiBtn('Love'),
-              _emojiBtn('Fire'),
-              _emojiBtn('Clap'),
+              const Text('Emoji Bhejo',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 6),
+              const Text('Emoji seat wale ki DP pe dikhega',
+                  style: TextStyle(color: Colors.grey)),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _emojiBtn('Love'),
+                  _emojiBtn('Fire'),
+                  _emojiBtn('Clap'),
+                  _emojiBtn('Kiss'),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _emojiBtn('Laugh'),
+                  _emojiBtn('Star'),
+                  _emojiBtn('Angry'),
+                  _emojiBtn('Wow'),
+                ],
+              ),
             ],
           ),
         );
@@ -281,15 +407,49 @@ class _RoomPageState extends State<RoomPage> {
       onTap: () {
         Navigator.pop(context);
         setState(() {
+          bigEmoji = name;
+          bigEmojiSeat = 0;
           chats.add({'name': 'You', 'msg': name});
+        });
+        Future.delayed(const Duration(seconds: 2), () {
+          if (mounted) {
+            setState(() {
+              bigEmoji = '';
+            });
+          }
         });
       },
       child: Container(
-        padding: const EdgeInsets.all(12),
+        width: 65,
+        height: 65,
         decoration: BoxDecoration(
             color: Colors.amber.shade50,
-            borderRadius: BorderRadius.circular(12)),
-        child: Text(name),
+            borderRadius: BorderRadius.circular(14)),
+        child: Center(
+            child: Text(name,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+                textAlign: TextAlign.center)),
+      ),
+    );
+  }
+
+  Widget _bottom3D(Widget child, Color c, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 52,
+        height: 52,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+              colors: [c, c.withOpacity(0.6)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight),
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(color: c.withOpacity(0.5), blurRadius: 8, offset: const Offset(0, 4)),
+          ],
+        ),
+        child: Center(child: child),
       ),
     );
   }
@@ -356,135 +516,259 @@ class _RoomPageState extends State<RoomPage> {
               onPressed: openSettings),
         ],
       ),
-      body: Column(children: [
+      body: Stack(children: [
         Container(
-          padding: const EdgeInsets.all(12),
-          child: GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 4),
-            itemCount: seatCount,
-            itemBuilder: (ctx, i) {
-              bool has = i == 0;
-              String name = has ? 'love kush' : 'Khali Seat';
-              return Column(children: [
-                Stack(children: [
-                  CircleAvatar(
-                      radius: 28,
-                      backgroundColor:
-                          i == 0 ? Colors.amber : Colors.white24,
-                      child: Icon(has ? Icons.person : Icons.add,
-                          color: Colors.white, size: 28)),
-                  if (i == 0)
-                    const Positioned(
-                        right: 0,
-                        top: 0,
-                        child: Text('Host',
-                            style: TextStyle(
-                                fontSize: 10,
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold))),
-                ]),
-                const SizedBox(height: 4),
-                Text(name,
-                    style:
-                        const TextStyle(color: Colors.white, fontSize: 11),
-                    overflow: TextOverflow.ellipsis),
-              ]);
-            },
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+                colors: [bgColor, Colors.purple.shade900, bgColor],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter),
           ),
         ),
-        Expanded(
-          child: Container(
-            decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius:
-                    BorderRadius.vertical(top: Radius.circular(20))),
-            child: ListView.builder(
-              padding: const EdgeInsets.all(12),
-              itemCount: chats.length,
+        Positioned(
+            top: 20,
+            right: 20,
+            child: Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.08),
+                    shape: BoxShape.circle))),
+        Positioned(
+            top: 100,
+            left: -20,
+            child: Container(
+                width: 100,
+                height: 100,
+                decoration: BoxDecoration(
+                    color: Colors.pink.withOpacity(0.15),
+                    shape: BoxShape.circle))),
+        Column(children: [
+          if (isPkOn)
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                  color: Colors.black54,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Colors.amber)),
+              child: Row(children: [
+                const Text('PK LIVE',
+                    style: TextStyle(
+                        color: Colors.red,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16)),
+                const SizedBox(width: 10),
+                Text('$pkMinutes Min PK',
+                    style: const TextStyle(
+                        color: Colors.white, fontWeight: FontWeight.bold)),
+                const Spacer(),
+                ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.red),
+                    onPressed: () {
+                      setState(() {
+                        isPkOn = false;
+                      });
+                    },
+                    child: const Text('PK Band',
+                        style: TextStyle(color: Colors.white))),
+              ]),
+            ),
+          Container(
+            padding: const EdgeInsets.all(12),
+            child: GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 4),
+              itemCount: seatCount,
               itemBuilder: (ctx, i) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                bool has = i == 0;
+                String name = has ? 'love kush' : 'Khali Seat';
+                return Column(children: [
+                  Stack(
+                    clipBehavior: Clip.none,
                     children: [
-                      CircleAvatar(
-                          radius: 14,
-                          backgroundColor: Colors.purple,
-                          child: Text(chats[i]['name']![0],
-                              style: const TextStyle(color: Colors.white))),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(chats[i]['name']!,
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 13)),
-                            Text(chats[i]['msg']!),
-                          ],
-                        ),
+                      Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: LinearGradient(colors: [
+                              Colors.amber,
+                              Colors.pink,
+                              Colors.purple
+                            ])),
+                        child: CircleAvatar(
+                            radius: 28,
+                            backgroundColor:
+                                i == 0 ? Colors.amber : Colors.white24,
+                            child: Icon(has ? Icons.person : Icons.add,
+                                color: Colors.white, size: 28)),
                       ),
+                      if (i == 0)
+                        const Positioned(
+                            right: 0,
+                            top: -4,
+                            child: Text('Host',
+                                style: TextStyle(
+                                    fontSize: 10,
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold))),
+                      if (bigEmoji.isNotEmpty && bigEmojiSeat == i)
+                        Positioned(
+                            top: -22,
+                            left: 8,
+                            child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                    color: Colors.amber,
+                                    borderRadius: BorderRadius.circular(10)),
+                                child: Text(bigEmoji,
+                                    style: const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold)))),
                     ],
                   ),
-                );
+                  const SizedBox(height: 4),
+                  Text(name,
+                      style: const TextStyle(
+                          color: Colors.white, fontSize: 11),
+                      overflow: TextOverflow.ellipsis),
+                ]);
               },
             ),
           ),
-        ),
-        Container(
-          color: Colors.white,
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-          child: Row(children: [
-            Expanded(
-              child: TextField(
-                controller: chatCtrl,
-                decoration: InputDecoration(
-                    hintText: 'Chat likho...',
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(20)),
-                    contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 12)),
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                  color: bgColor,
+                  borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(20))),
+              child: ListView.builder(
+                padding: const EdgeInsets.all(12),
+                itemCount: chats.length,
+                itemBuilder: (ctx, i) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        CircleAvatar(
+                            radius: 14,
+                            backgroundColor: Colors.purple,
+                            child: Text(chats[i]['name']![0],
+                                style:
+                                    const TextStyle(color: Colors.white))),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(chats[i]['name']!,
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                      color: Colors.white)),
+                              Text(chats[i]['msg']!,
+                                  style: const TextStyle(
+                                      color: Colors.white70)),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
               ),
             ),
-            IconButton(
-                icon: const Icon(Icons.send, color: Colors.purple),
-                onPressed: () {
-                  if (chatCtrl.text.trim().isEmpty) return;
-                  setState(() {
-                    chats.add({'name': 'You', 'msg': chatCtrl.text});
-                    chatCtrl.clear();
-                  });
-                }),
-            IconButton(
-                icon: Icon(isMuted ? Icons.mic_off : Icons.mic,
-                    color: isMuted ? Colors.red : Colors.purple),
-                onPressed: () {
-                  setState(() {
-                    isMuted = !isMuted;
-                  });
-                }),
-            IconButton(
-                icon: const Icon(Icons.card_giftcard, color: Colors.pink),
-                onPressed: openGift),
-            ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                    backgroundColor: isPkOn ? Colors.red : Colors.orange),
-                onPressed: () {
-                  setState(() {
-                    isPkOn = !isPkOn;
-                  });
-                },
-                child: Text(isPkOn ? 'PK ON' : 'PK',
-                    style: const TextStyle(color: Colors.white))),
-            IconButton(
-                icon: const Icon(Icons.emoji_emotions, color: Colors.amber),
-                onPressed: openEmoji),
-          ]),
-        ),
+          ),
+          Container(
+            color: bgColor,
+            padding:
+                const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+            child: Row(children: [
+              Expanded(
+                child: TextField(
+                  controller: chatCtrl,
+                  style: const TextStyle(color: Colors.white),
+                  decoration: InputDecoration(
+                      hintText: 'Chat likho...',
+                      hintStyle: const TextStyle(color: Colors.white54),
+                      filled: true,
+                      fillColor: Colors.white24,
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(20),
+                          borderSide: BorderSide.none),
+                      contentPadding:
+                          const EdgeInsets.symmetric(horizontal: 12)),
+                ),
+              ),
+              const SizedBox(width: 6),
+              _bottom3D(const Icon(Icons.send, color: Colors.white),
+                  Colors.purple, () {
+                if (chatCtrl.text.trim().isEmpty) return;
+                setState(() {
+                  chats.add({'name': 'You', 'msg': chatCtrl.text});
+                  chatCtrl.clear();
+                });
+              }),
+              const SizedBox(width: 6),
+              _bottom3D(
+                  Icon(isMuted ? Icons.mic_off : Icons.mic,
+                      color: Colors.white),
+                  isMuted ? Colors.red : Colors.blue, () {
+                setState(() {
+                  isMuted = !isMuted;
+                });
+              }),
+              const SizedBox(width: 6),
+              _bottom3D(
+                  const Icon(Icons.card_giftcard, color: Colors.white),
+                  Colors.pink,
+                  openGift),
+              const SizedBox(width: 6),
+              _bottom3D(
+                  Text(isPkOn ? '$pkMinutes' : 'PK',
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold)),
+                  Colors.orange,
+                  openPk),
+              const SizedBox(width: 6),
+              _bottom3D(
+                  const Icon(Icons.emoji_emotions, color: Colors.white),
+                  Colors.amber,
+                  openEmoji),
+            ]),
+          ),
+        ]),
+        if (bigGift.isNotEmpty)
+          Center(
+            child: Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                  color: Colors.black54,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.amber, width: 2)),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.card_giftcard,
+                      color: Colors.amber, size: 90),
+                  const SizedBox(height: 10),
+                  Text(bigGift,
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold)),
+                  const Text('Seat pe bheja gaya - BADA Gift',
+                      style: TextStyle(color: Colors.white70)),
+                ],
+              ),
+            ),
+          ),
       ]),
     );
   }
