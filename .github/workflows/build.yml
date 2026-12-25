@@ -21,7 +21,9 @@ jobs:
 
       - run: flutter create . --project-name yaro_ki_mahfil --org com.yaro.mahfil
 
-      - run: sed -i 's/com.android.tools.build:gradle:7.3.0/com.android.tools.build:gradle:8.3.0/g' android/build.gradle || true
+      - run: sed -i 's/package="[^"]*"//' android/app/src/main/AndroidManifest.xml || true
+
+      - run: sed -i '/^android {/a \    namespace = "com.yaro.mahfil"' android/app/build.gradle || true
 
       - run: sed -i 's/gradle-7.6.3-all.zip/gradle-8.10-all.zip/g' android/gradle/wrapper/gradle-wrapper.properties || true
 
