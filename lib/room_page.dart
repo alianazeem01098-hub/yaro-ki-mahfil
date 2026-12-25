@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 class RoomPage extends StatefulWidget {
-  const RoomPage({super.key});
+  final String title;
+  const RoomPage({super.key, this.title = 'Mahfil Room'});
   @override
   State<RoomPage> createState() => _RoomPageState();
 }
@@ -210,13 +211,12 @@ class _RoomPageState extends State<RoomPage> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Row(
                   children: [
-                    const Text('MY ROOM',
-                        style: TextStyle(
+                    Text(widget.title,
+                        style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
                             fontSize: 18)),
                     const Spacer(),
-                    // Top Gifter 3 gole - Kone pe set
                     Row(
                       children: [
                         topGifterCircle('A', Colors.purple),
@@ -227,7 +227,6 @@ class _RoomPageState extends State<RoomPage> {
                       ],
                     ),
                     const SizedBox(width: 8),
-                    // Upar gola - Settings icon
                     GestureDetector(
                       onTap: openSettings,
                       child: Container(
@@ -256,7 +255,6 @@ class _RoomPageState extends State<RoomPage> {
                       fontSize: 22,
                       fontWeight: FontWeight.bold)),
               const SizedBox(height: 30),
-              // Host DP - Premium 3D Gola
               Stack(
                 alignment: Alignment.bottomRight,
                 children: [
@@ -272,8 +270,7 @@ class _RoomPageState extends State<RoomPage> {
                           Color(0xFFFF6B6B),
                           Color(0xFF9B59B6)
                         ]),
-                        border:
-                            Border.all(color: Colors.amber, width: 4),
+                        border: Border.all(color: Colors.amber, width: 4),
                         boxShadow: [
                           BoxShadow(
                               color: Colors.amber.withOpacity(0.5),
@@ -297,7 +294,6 @@ class _RoomPageState extends State<RoomPage> {
                           : null,
                     ),
                   ),
-                  // Follow hata kar + ka icon
                   GestureDetector(
                     onTap: openGift,
                     child: Container(
@@ -306,8 +302,7 @@ class _RoomPageState extends State<RoomPage> {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: Colors.amber,
-                        border:
-                            Border.all(color: Colors.white, width: 2),
+                        border: Border.all(color: Colors.white, width: 2),
                         boxShadow: [
                           BoxShadow(
                               color: Colors.black.withOpacity(0.3),
@@ -327,7 +322,6 @@ class _RoomPageState extends State<RoomPage> {
               const Text('Tap DP to change from Gallery',
                   style: TextStyle(color: Colors.white70, fontSize: 12)),
               const Spacer(),
-              // Neeche sare option - sab chalenge
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
