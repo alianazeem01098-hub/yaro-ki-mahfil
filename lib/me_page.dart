@@ -1,36 +1,10 @@
 import 'package:flutter/material.dart';
+import 'profile_page.dart';
+
 class MePage extends StatelessWidget {
   const MePage({super.key});
-  @override Widget build(BuildContext context) {
-    return Scaffold(backgroundColor: Colors.white,
-      appBar: AppBar(backgroundColor: Colors.white, elevation: 0, leading: IconButton(icon: const Icon(Icons.arrow_back_ios, color: Colors.black), onPressed: () {}), title: const Text('Profile', style: TextStyle(color: Colors.black, fontSize: 24, fontWeight: FontWeight.bold)), centerTitle: true, actions: [IconButton(icon: const Icon(Icons.settings, color: Colors.black, size: 28), onPressed: () {}), IconButton(icon: const Icon(Icons.upload, color: Colors.black, size: 28), onPressed: () {})]),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: [BoxShadow(color: Colors.grey.shade200, blurRadius: 10)]), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [Stack(children: [Container(width: 90, height: 90, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.purple, width: 3)), child: const CircleAvatar(backgroundColor: Colors.purple, child: Icon(Icons.person, size: 50, color: Colors.white))), Positioned(bottom: 0, right: 0, child: Container(padding: const EdgeInsets.all(6), decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.purple), child: const Icon(Icons.edit, color: Colors.white, size: 14)))]), const SizedBox(width: 14), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Row(children: [const Text('love kush', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)), const SizedBox(width: 6), const Icon(Icons.verified, color: Colors.blue, size: 22)]), const SizedBox(height: 8), Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: Colors.purple.shade50, borderRadius: BorderRadius.circular(10)), child: const Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.copy, size: 16, color: Colors.purple), SizedBox(width: 6), Text('ID 20007', style: TextStyle(color: Colors.purple, fontWeight: FontWeight.bold)), SizedBox(width: 8), Icon(Icons.copy, size: 16, color: Colors.purple)])), const SizedBox(height: 8), Row(children: [Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: Colors.purple, borderRadius: BorderRadius.circular(20)), child: const Text('✦ Lv 1', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold))), const SizedBox(width: 8), Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.amber, width: 2)), child: const Text('👑 VIP >', style: TextStyle(color: Colors.amber, fontWeight: FontWeight.bold)))])]))]),
-          const SizedBox(height: 12),
-          const Text('Just being me ✨', style: TextStyle(fontSize: 16, color: Colors.black54)),
-          const SizedBox(height: 12),
-          Row(children: [const Text('Following ', style: TextStyle(color: Colors.grey)), const Text('128', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)), const SizedBox(width: 16), const Text('Followers ', style: TextStyle(color: Colors.grey)), const Text('342', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)), const SizedBox(width: 16), const Text('Likes ', style: TextStyle(color: Colors.grey)), const Text('1.2K', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)), const Spacer(), OutlinedButton(style: OutlinedButton.styleFrom(side: const BorderSide(color: Colors.purple)), onPressed: () {}, child: const Text('Edit Profile', style: TextStyle(color: Colors.purple)))]),
-        ])),
-        const SizedBox(height: 14),
-        Row(children: [Expanded(child: Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: Colors.blue.shade50, borderRadius: BorderRadius.circular(16)), child: Row(children: [const Text('💎', style: TextStyle(fontSize: 34)), const SizedBox(width: 10), const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Diamonds', style: TextStyle(color: Colors.grey)), Text('1250', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold))])), Container(padding: const EdgeInsets.all(6), decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.purple), child: const Icon(Icons.add, color: Colors.white, size: 18))]))), const SizedBox(width: 12), Expanded(child: Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: Colors.amber.shade50, borderRadius: BorderRadius.circular(16)), child: Row(children: [const Text('🪙', style: TextStyle(fontSize: 34)), const SizedBox(width: 10), const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Coins', style: TextStyle(color: Colors.grey)), Text('850', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold))])), Container(padding: const EdgeInsets.all(6), decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.purple), child: const Icon(Icons.add, color: Colors.white, size: 18))])))]),
-        const SizedBox(height: 20),
-        Row(children: [const Text('Profile Pictures', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)), const Spacer(), TextButton(onPressed: () {}, child: const Text('See All >', style: TextStyle(color: Colors.purple)))]),
-        SizedBox(height: 70, child: ListView(scrollDirection: Axis.horizontal, children: List.generate(8, (i) => Container(width: 65, height: 65, margin: const EdgeInsets.only(right: 10), decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.purple.shade200)), child: const CircleAvatar(backgroundColor: Colors.purple, child: Icon(Icons.person, color: Colors.white)))))),
-        const SizedBox(height: 20),
-        Row(children: [const Text('⊞ My Grid', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)), const Spacer(), TextButton(onPressed: () {}, child: const Text('Edit >', style: TextStyle(color: Colors.purple)))]),
-        const SizedBox(height: 8),
-        GridView.count(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), crossAxisCount: 4, childAspectRatio: 0.85, children: [
-          _grid(Icons.image, 'Photos'), _grid(Icons.favorite_border, 'Liked'), _grid(Icons.star_border, 'Favorites'), _grid(Icons.card_giftcard, 'Gifts'),
-          _grid(Icons.videocam_outlined, 'Videos'), _grid(Icons.bookmark_border, 'Saved'), _grid(Icons.emoji_emotions_outlined, 'Moments'), _grid(Icons.lock_outline, 'Private'),
-          _gridAdd(), _gridAdd(), _gridAdd(), _gridAdd(),
-        ]),
-      ]));
-  }
-  static Widget _grid(IconData icon, String label) {
-    return Container(margin: const EdgeInsets.all(5), decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.grey.shade200), borderRadius: BorderRadius.circular(14)), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(icon, size: 36, color: Colors.purple), const SizedBox(height: 8), Text(label, style: const TextStyle(fontSize: 13))]));
-  }
-  static Widget _gridAdd() {
-    return Container(margin: const EdgeInsets.all(5), decoration: BoxDecoration(border: Border.all(color: Colors.purple.shade200, style: BorderStyle.solid), borderRadius: BorderRadius.circular(14)), child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.add, size: 30, color: Colors.purple), SizedBox(height: 8), Text('Add', style: TextStyle(fontSize: 13))]));
+  @override
+  Widget build(BuildContext context) {
+    return const ProfilePage();
   }
 }
