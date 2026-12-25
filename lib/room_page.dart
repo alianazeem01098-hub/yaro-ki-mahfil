@@ -12,6 +12,7 @@ class RoomPage extends StatefulWidget {
 
 class _RoomPageState extends State<RoomPage> {
   File? hostDp;
+  File? profileDp;
   File? bgImage;
   final ImagePicker _picker = ImagePicker();
   bool isFollowing = false;
@@ -20,6 +21,11 @@ class _RoomPageState extends State<RoomPage> {
   Color bgColor = const Color(0xFF2A0A4A);
   int seatCount = 7;
   String selectedDownload = "Golden Frame";
+  bool isMusicOn = false;
+  String pkTime = "PK 02:45";
+
+  // 8 Seat - null = Khali, "love kush" = Baitha hua
+  List<String?> seats = ["love kush", null, null, null, null, null, null, null];
 
   @override
   void initState() {
@@ -32,8 +38,10 @@ class _RoomPageState extends State<RoomPage> {
     final dpPath = prefs.getString('room_dp');
     final bgPath = prefs.getString('room_bg');
     final savedName = prefs.getString('room_name');
+    final profPath = prefs.getString('my_profile_dp');
     if (dpPath != null && File(dpPath).existsSync()) setState(() => hostDp = File(dpPath));
     if (bgPath != null && File(bgPath).existsSync()) setState(() => bgImage = File(bgPath));
+    if (profPath != null && File(profPath).existsSync()) setState(() => profileDp = File(profPath));
     if (savedName != null) setState(() { roomName = savedName; nameCtrl.text = savedName; });
   }
 
@@ -52,6 +60,24 @@ class _RoomPageState extends State<RoomPage> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('room_bg', p.path);
       setState(() => bgImage = File(p.path));
+    }
+  }
+
+  void onSeatTap(int index) {
+    if (seats[index] == null) {
+      // Baithna
+      setState(() => seats[index] = "love kush");
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Seat pe baith gaye")));
+    } else {
+      // Uthna - Confirm
+      showDialog(context: context, builder: (c) => AlertDialog(
+        title: const Text("Seat se uthna hai?"),
+        content: Text("${seats[index]} - Seat se uth jao?"),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text("Nahi")),
+          ElevatedButton(onPressed: () { setState(() => seats[index] = null); Navigator.pop(context); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Seat se uth gaye"))); }, style: ElevatedButton.styleFrom(backgroundColor: Colors.purple), child: const Text("Haan, Utho", style: TextStyle(color: Colors.white))),
+        ],
+      ));
     }
   }
 
@@ -91,11 +117,19 @@ class _RoomPageState extends State<RoomPage> {
     return GestureDetector(onTap: () => setState(() { bgColor = c; bgImage = null; }), child: Container(margin: const EdgeInsets.only(right: 10), width: 44, height: 44, decoration: BoxDecoration(color: c, shape: BoxShape.circle, border: Border.all(color: bgColor == c ? Colors.green : Colors.transparent, width: 3))));
   }
 
-  Widget seat(String name, bool isHost) {
+  Widget seatWidget(int index) {
+    String? name = seats[index];
+    bool isOccupied = name != null;
+    File? dpToShow = isOccupied ? (profileDp ?? hostDp) : null;
     return Column(children: [
-      Container(width: 72, height: 72, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: isHost ? Colors.yellow : Colors.orange, width: 3), gradient: const LinearGradient(colors: [Color(0xFFFF6B9D), Color(0xFFFFA726)])), child: const Icon(Icons.add, color: Colors.white, size: 34)),
+      GestureDetector(
+        onTap: () => onSeatTap(index),
+        child: Container(width: 72, height: 72, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: index == 0 ? Colors.yellow : Colors.orange, width: 3), gradient: dpToShow == null ? const LinearGradient(colors: [Color(0xFFFF6B9D), Color(0xFFFFA726)]) : null, image: dpToShow != null ? DecorationImage(image: FileImage(dpToShow), fit: BoxFit.cover) : null), child: dpToShow == null ? const Icon(Icons.add, color: Colors.white, size: 34) : null),
+      ),
       const SizedBox(height: 6),
-      Text(name, style: const TextStyle(color: Colors.white, fontSize: 13)),
+      Text(isOccupied ? name! : "Khali Seat", style: const TextStyle(color: Colors.white, fontSize: 13)),
+      const SizedBox(height: 2),
+      Text(isOccupied ? "Tap karke Utho" : "Tap karke Baitho", style: const TextStyle(color: Colors.white70, fontSize: 10)),
     ]);
   }
 
@@ -110,20 +144,24 @@ class _RoomPageState extends State<RoomPage> {
             GestureDetector(onTap: pickHostDp, child: Container(width: 46, height: 46, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white, border: Border.all(color: Colors.white, width: 2), image: hostDp != null ? DecorationImage(image: FileImage(hostDp!), fit: BoxFit.cover) : null), child: hostDp == null ? const Icon(Icons.person, color: Colors.purple) : null)),
             const SizedBox(width: 10),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(roomName, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)), const Text("ID: 7767 - Live", style: TextStyle(color: Colors.white70, fontSize: 12))])),
-            GestureDetector(onTap: openSettings, child: Container(padding: const EdgeInsets.all(6), decoration: const BoxDecoration(color: Color(0xFF00E676), shape: BoxShape.circle), child: const Icon(Icons.check, color: Colors.black, size: 20))),
+            GestureDetector(onTap: openSettings, child: Container(width: 40, height: 40, decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF00E676), border: Border.all(color: Colors.white, width: 2), image: profileDp != null ? DecorationImage(image: FileImage(profileDp!), fit: BoxFit.cover) : null), child: profileDp == null ? const Icon(Icons.check, color: Colors.black, size: 20) : null)),
           ])),
           Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), child: Row(children: [
             const Text("Top Gifter:", style: TextStyle(color: Colors.white70)),
             const SizedBox(width: 6),
             Row(children: ["A", "S", "N"].map((e) => Container(margin: const EdgeInsets.only(right: 4), width: 28, height: 28, decoration: const BoxDecoration(color: Colors.amber, shape: BoxShape.circle), child: Center(child: Text(e, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold))))).toList()),
+            const SizedBox(width: 8),
+            Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(12)), child: Text(pkTime, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold))),
+            const SizedBox(width: 6),
+            GestureDetector(onTap: () => setState(() => isMusicOn = !isMusicOn), child: Container(padding: const EdgeInsets.all(6), decoration: BoxDecoration(color: isMusicOn ? Colors.green : Colors.white.withOpacity(0.2), shape: BoxShape.circle), child: Icon(isMusicOn ? Icons.music_note : Icons.music_off, color: Colors.white, size: 18))),
             const Spacer(),
             GestureDetector(onTap: () => setState(() => isFollowing = !isFollowing), child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), decoration: BoxDecoration(color: isFollowing ? Colors.grey : Colors.red, borderRadius: BorderRadius.circular(20)), child: Text(isFollowing ? "Following" : "+ Follow", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)))),
           ])),
           const SizedBox(height: 18),
           Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Column(children: [
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [seat("love kush", true), seat("Khali Seat", false), seat("Khali Seat", false), seat("Khali Seat", false)]),
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [seatWidget(0), seatWidget(1), seatWidget(2), seatWidget(3)]),
             const SizedBox(height: 16),
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [seat("Khali Seat", false), seat("Khali Seat", false), seat("Khali Seat", false), seat("Khali Seat", false)]),
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [seatWidget(4), seatWidget(5), seatWidget(6), seatWidget(7)]),
           ])),
           const SizedBox(height: 18),
           Expanded(child: Container(width: double.infinity, padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: Colors.black.withOpacity(0.35), borderRadius: const BorderRadius.vertical(top: Radius.circular(20))), child: Column(children: const [Row(children: [CircleAvatar(backgroundColor: Colors.purple, child: Text("A", style: TextStyle(color: Colors.white))), SizedBox(width: 10), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text("Ayesha", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), Text("Hello everyone", style: TextStyle(color: Colors.white70))]))]), SizedBox(height: 14), Row(children: [CircleAvatar(backgroundColor: Colors.pink, child: Text("B", style: TextStyle(color: Colors.white))), SizedBox(width: 10), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text("Bilal", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), Text("Nice room", style: TextStyle(color: Colors.white70))]))])]))),
