@@ -17,7 +17,7 @@ jobs:
       - run: |
           rm -rf /tmp/app
           flutter create /tmp/app
-          cp -r lib/* /tmp/app/lib/
+          cp -r lib/lib/* /tmp/app/lib/
           cp -r assets /tmp/app/ 2>/dev/null || true
           cd /tmp/app
           flutter pub get
