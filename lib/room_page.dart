@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class RoomPage extends StatefulWidget {
   final String? title;
@@ -20,14 +21,38 @@ class _RoomPageState extends State<RoomPage> {
   int seatCount = 7;
   String selectedDownload = "Golden Frame";
 
+  @override
+  void initState() {
+    super.initState();
+    _loadSaved();
+  }
+
+  Future<void> _loadSaved() async {
+    final prefs = await SharedPreferences.getInstance();
+    final dpPath = prefs.getString('room_dp');
+    final bgPath = prefs.getString('room_bg');
+    final savedName = prefs.getString('room_name');
+    if (dpPath != null && File(dpPath).existsSync()) setState(() => hostDp = File(dpPath));
+    if (bgPath != null && File(bgPath).existsSync()) setState(() => bgImage = File(bgPath));
+    if (savedName != null) setState(() { roomName = savedName; nameCtrl.text = savedName; });
+  }
+
   Future<void> pickHostDp() async {
     final XFile? p = await _picker.pickImage(source: ImageSource.gallery, imageQuality: 100);
-    if (p != null) setState(() => hostDp = File(p.path));
+    if (p != null) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('room_dp', p.path);
+      setState(() => hostDp = File(p.path));
+    }
   }
 
   Future<void> pickBg() async {
     final XFile? p = await _picker.pickImage(source: ImageSource.gallery, imageQuality: 100);
-    if (p != null) setState(() => bgImage = File(p.path));
+    if (p != null) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('room_bg', p.path);
+      setState(() => bgImage = File(p.path));
+    }
   }
 
   void openSettings() {
@@ -38,7 +63,7 @@ class _RoomPageState extends State<RoomPage> {
       const SizedBox(height: 8),
       TextField(controller: nameCtrl, decoration: InputDecoration(hintText: "Mahfil Room", border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)))),
       const SizedBox(height: 12),
-      ElevatedButton(onPressed: () { setState(() => roomName = nameCtrl.text); Navigator.pop(context); }, style: ElevatedButton.styleFrom(backgroundColor: Colors.purple), child: const Text("Naam Save Karo", style: TextStyle(color: Colors.white))),
+      ElevatedButton(onPressed: () async { final prefs = await SharedPreferences.getInstance(); await prefs.setString('room_name', nameCtrl.text); setState(() => roomName = nameCtrl.text); Navigator.pop(context); }, style: ElevatedButton.styleFrom(backgroundColor: Colors.purple), child: const Text("Naam Save Karo", style: TextStyle(color: Colors.white))),
       const SizedBox(height: 20),
       const Text("Room DP", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
       const SizedBox(height: 8),
@@ -68,7 +93,7 @@ class _RoomPageState extends State<RoomPage> {
 
   Widget seat(String name, bool isHost) {
     return Column(children: [
-      GestureDetector(onTap: isHost ? pickHostDp : null, child: Container(width: 72, height: 72, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: isHost ? Colors.yellow : Colors.orange, width: 3), gradient: isHost ? null : const LinearGradient(colors: [Color(0xFFFF6B9D), Color(0xFFFFA726)]), image: isHost && hostDp != null ? DecorationImage(image: FileImage(hostDp!), fit: BoxFit.cover) : null, color: isHost && hostDp == null ? Colors.amber : null), child: isHost ? (hostDp == null ? const Icon(Icons.person, color: Colors.white, size: 34) : null) : const Icon(Icons.add, color: Colors.white, size: 34))),
+      Container(width: 72, height: 72, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: isHost ? Colors.yellow : Colors.orange, width: 3), gradient: const LinearGradient(colors: [Color(0xFFFF6B9D), Color(0xFFFFA726)])), child: const Icon(Icons.add, color: Colors.white, size: 34)),
       const SizedBox(height: 6),
       Text(name, style: const TextStyle(color: Colors.white, fontSize: 13)),
     ]);
@@ -77,9 +102,7 @@ class _RoomPageState extends State<RoomPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        width: double.infinity, height: double.infinity,
-        decoration: BoxDecoration(image: bgImage != null ? DecorationImage(image: FileImage(bgImage!), fit: BoxFit.cover) : null, gradient: bgImage == null ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [bgColor, const Color(0xFF4A0E6E)]) : null),
+      body: Container(width: double.infinity, height: double.infinity, decoration: BoxDecoration(image: bgImage != null ? DecorationImage(image: FileImage(bgImage!), fit: BoxFit.cover) : null, gradient: bgImage == null ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [bgColor, const Color(0xFF4A0E6E)]) : null),
         child: SafeArea(child: Column(children: [
           Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), child: Row(children: [
             const Icon(Icons.arrow_back, color: Colors.white),
