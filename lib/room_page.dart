@@ -1,6 +1,4 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 
 class RoomPage extends StatefulWidget {
   final String title;
@@ -10,20 +8,95 @@ class RoomPage extends StatefulWidget {
 }
 
 class _RoomPageState extends State<RoomPage> {
-  File? hostDp;
-  File? bgImage;
+  Color hostColor = Colors.purple;
+  Color bgColor1 = const Color(0xFF2D1B69);
+  Color bgColor2 = const Color(0xFF11998E);
   String selectedGift = 'Rose';
   String selectedPk = 'PK - 10';
-  final picker = ImagePicker();
+  String hostEmoji = '👑';
 
-  Future<void> pickHostDp() async {
-    final x = await picker.pickImage(source: ImageSource.gallery);
-    if (x != null) setState(() => hostDp = File(x.path));
+  void pickHostDp() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1A1A2E),
+      builder: (_) => Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Host DP Chunno',
+                style: TextStyle(
+                    color: Colors.white, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 10,
+              children: ['👑', '🔥', '😎', '🦁', '💎', '🌟'].map((e) {
+                return GestureDetector(
+                  onTap: () {
+                    setState(() => hostEmoji = e);
+                    Navigator.pop(context);
+                  },
+                  child: Container(
+                    width: 50,
+                    height: 50,
+                    decoration: const BoxDecoration(
+                        shape: BoxShape.circle, color: Colors.white24),
+                    child: Center(
+                        child: Text(e, style: const TextStyle(fontSize: 26))),
+                  ),
+                );
+              }).toList(),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
-  Future<void> pickBg() async {
-    final x = await picker.pickImage(source: ImageSource.gallery);
-    if (x != null) setState(() => bgImage = File(x.path));
+  void pickBg() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1A1A2E),
+      builder: (_) => Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Background Chunno',
+                style: TextStyle(
+                    color: Colors.white, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 10,
+              children: [
+                [const Color(0xFF2D1B69), const Color(0xFF11998E)],
+                [Colors.pink, Colors.orange],
+                [Colors.blue, Colors.purple],
+                [Colors.black, Colors.red],
+              ].map((pair) {
+                return GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      bgColor1 = pair[0];
+                      bgColor2 = pair[1];
+                    });
+                    Navigator.pop(context);
+                  },
+                  child: Container(
+                    width: 60,
+                    height: 60,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(colors: pair),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   void openSettings() {
@@ -45,7 +118,7 @@ class _RoomPageState extends State<RoomPage> {
             const SizedBox(height: 12),
             ListTile(
               leading: const Icon(Icons.person, color: Colors.amber),
-              title: const Text('Host DP - Gallery se lagao',
+              title: const Text('Host DP Badlo',
                   style: TextStyle(color: Colors.white)),
               onTap: () {
                 Navigator.pop(context);
@@ -54,29 +127,11 @@ class _RoomPageState extends State<RoomPage> {
             ),
             ListTile(
               leading: const Icon(Icons.image, color: Colors.amber),
-              title: const Text('Room Background - Gallery se lagao',
+              title: const Text('Room Background Badlo',
                   style: TextStyle(color: Colors.white)),
               onTap: () {
                 Navigator.pop(context);
                 pickBg();
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.card_giftcard, color: Colors.amber),
-              title: const Text('Gift Settings',
-                  style: TextStyle(color: Colors.white)),
-              onTap: () {
-                Navigator.pop(context);
-                openGift();
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.sports_esports, color: Colors.amber),
-              title: const Text('PK Settings',
-                  style: TextStyle(color: Colors.white)),
-              onTap: () {
-                Navigator.pop(context);
-                openPk();
               },
             ),
           ],
@@ -194,15 +249,10 @@ class _RoomPageState extends State<RoomPage> {
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
-          image: bgImage != null
-              ? DecorationImage(image: FileImage(bgImage!), fit: BoxFit.cover)
-              : null,
-          gradient: bgImage == null
-              ? const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFF2D1B69), Color(0xFF11998E)])
-              : null,
+          gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [bgColor1, bgColor2]),
         ),
         child: SafeArea(
           child: Column(
@@ -277,21 +327,11 @@ class _RoomPageState extends State<RoomPage> {
                               blurRadius: 20,
                               spreadRadius: 3,
                               offset: const Offset(0, 8)),
-                          BoxShadow(
-                              color: Colors.black.withOpacity(0.3),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4)),
                         ],
-                        image: hostDp != null
-                            ? DecorationImage(
-                                image: FileImage(hostDp!),
-                                fit: BoxFit.cover)
-                            : null,
                       ),
-                      child: hostDp == null
-                          ? const Icon(Icons.person,
-                              color: Colors.white, size: 55)
-                          : null,
+                      child: Center(
+                          child: Text(hostEmoji,
+                              style: const TextStyle(fontSize: 50))),
                     ),
                   ),
                   GestureDetector(
@@ -303,11 +343,6 @@ class _RoomPageState extends State<RoomPage> {
                         shape: BoxShape.circle,
                         color: Colors.amber,
                         border: Border.all(color: Colors.white, width: 2),
-                        boxShadow: [
-                          BoxShadow(
-                              color: Colors.black.withOpacity(0.3),
-                              blurRadius: 6)
-                        ],
                       ),
                       child: const Icon(Icons.add,
                           color: Colors.black, size: 20),
@@ -319,7 +354,7 @@ class _RoomPageState extends State<RoomPage> {
               const Text('Host',
                   style: TextStyle(
                       color: Colors.white, fontWeight: FontWeight.bold)),
-              const Text('Tap DP to change from Gallery',
+              const Text('Tap DP to change',
                   style: TextStyle(color: Colors.white70, fontSize: 12)),
               const Spacer(),
               Container(
