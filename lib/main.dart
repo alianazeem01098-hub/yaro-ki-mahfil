@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'profile_page.dart';
 
-void main() {
-  runApp(const MyApp());
-}
+void main() => runApp(const MyApp());
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -11,8 +9,6 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Yaro Ki Mahfil',
-      theme: ThemeData.dark(),
       home: const MainScreen(),
     );
   }
@@ -25,23 +21,22 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
-  int _index = 0;
-
-  final List<Widget> _pages = const [
-    Center(child: Text('Home Page', style: TextStyle(fontSize: 22))),
-    Center(child: Text('Room Page', style: TextStyle(fontSize: 22))),
-    Center(child: Text('Family Page', style: TextStyle(fontSize: 22))),
-    Center(child: Text('Moments Page', style: TextStyle(fontSize: 22))),
+  int i = 0;
+  final pages = const [
+    Center(child: Text('Home', style: TextStyle(fontSize: 24))),
+    Center(child: Text('Room', style: TextStyle(fontSize: 24))),
+    Center(child: Text('Family', style: TextStyle(fontSize: 24))),
+    Center(child: Text('Moments', style: TextStyle(fontSize: 24))),
     ProfilePage(),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: _pages[_index],
+      body: pages[i],
       bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _index,
-        onTap: (i) => setState(() => _index = i),
+        currentIndex: i,
+        onTap: (v) => setState(() => i = v),
         type: BottomNavigationBarType.fixed,
         backgroundColor: const Color(0xFF2A0A4A),
         selectedItemColor: Colors.pink,
