@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'home_page.dart';
 import 'family_page.dart';
+import 'live_page.dart';
 import 'room_page.dart';
 void main() { runApp(const MyApp()); }
 class MyApp extends StatelessWidget {
@@ -19,7 +20,7 @@ class _MainScreenState extends State<MainScreen> {
     List<Widget> pages = [
       const HomePage(),
       const FamilyPage(),
-      const Center(child: Text('Live - Jaldi aa raha hai', style: TextStyle(color: Colors.white, fontSize: 20))),
+      const LivePage(),
       const Center(child: Text('Moments - Jaldi aa raha hai', style: TextStyle(color: Colors.white, fontSize: 20))),
       const Center(child: Text('Me - Jaldi aa raha hai', style: TextStyle(color: Colors.white, fontSize: 20))),
     ];
