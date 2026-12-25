@@ -22,9 +22,7 @@ jobs:
           cd /tmp/app
           flutter pub add zego_uikit_prebuilt_live_audio_room:3.14.0
           flutter pub get
-          sed -i 's/minSdk.*/minSdk = 24/' android/app/build.gradle.kts 2>/dev/null || true
-          sed -i 's/minSdkVersion.*/minSdkVersion 24/' android/app/build.gradle 2>/dev/null || true
-          find ~/.pub-cache -path "*floating-*/android/build.gradle" -exec sed -i "s/jvmTarget.*/jvmTarget = '17'/" {} \; 2>/dev/null || true
+          python3 -c "import pathlib; p=pathlib.Path('android/app/build.gradle'); t=p.read_text(); t=t.replace('flutter.minSdkVersion','24'); p.write_text(t); p2=pathlib.Path('android/app/build.gradle.kts'); t2=p2.read_text() if p2.exists() else ''; p2.write_text(t2.replace('flutter.minSdkVersion','24')) if p2.exists() else None"
           flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
