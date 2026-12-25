@@ -44,7 +44,7 @@ class _FamilyPageState extends State<FamilyPage> {
     showModalBottomSheet(context: context, isScrollControlled: true, backgroundColor: Colors.white, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))), builder: (c) => Padding(padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom, left: 20, right: 20, top: 20), child: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [const Text("Create Family", style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)), GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.close))]),
       const SizedBox(height: 6),
-      Text("Coins: $myCoins  •  Family banane pe 10000 Coin lagega", style: const TextStyle(color: Colors.orange, fontWeight: FontWeight.bold)),
+      Text("Coins: $myCoins  •  Family banane pe 50 Coin lagega", style: const TextStyle(color: Colors.orange, fontWeight: FontWeight.bold)),
       const SizedBox(height: 16),
       _field(idCtrl, "ID", "Apni ID likho"),
       _field(nameCtrl, "Naam", "Apna Naam"),
@@ -52,19 +52,19 @@ class _FamilyPageState extends State<FamilyPage> {
       _field(roomCtrl, "Room Name", "Room ka Naam"),
       _field(idNoCtrl, "ID No.", "ID Number"),
       const SizedBox(height: 16),
-      Container(width: double.infinity, padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: const Color(0xFFFFF3E0), borderRadius: BorderRadius.circular(12)), child: const Row(children: [Icon(Icons.monetization_on, color: Colors.orange), SizedBox(width: 8), Expanded(child: Text("Family banane pe 10000 Coin lagega", style: TextStyle(fontWeight: FontWeight.bold)))])),
+      Container(width: double.infinity, padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: const Color(0xFFFFF3E0), borderRadius: BorderRadius.circular(12)), child: const Row(children: [Icon(Icons.monetization_on, color: Colors.orange), SizedBox(width: 8), Expanded(child: Text("Family banane pe 50 Coin lagega", style: TextStyle(fontWeight: FontWeight.bold)))])),
       const SizedBox(height: 16),
       SizedBox(width: double.infinity, height: 52, child: ElevatedButton(onPressed: () async {
         if (nameCtrl.text.isEmpty || roomCtrl.text.isEmpty) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Naam aur Room Name bharo"))); return; }
-        if (myCoins < 10000) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Coins kam hai! 10000 Coin chahiye"))); return; }
-        setState(() { myCoins -= 10000; });
+        if (myCoins < 50) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Coins kam hai! 50 Coin chahiye"))); return; }
+        setState(() { myCoins -= 50; });
         final newFam = {"id": idCtrl.text.isEmpty ? "7767" : idCtrl.text, "name": nameCtrl.text, "dob": dobCtrl.text, "room": roomCtrl.text, "idNo": idNoCtrl.text, "members": 1, "joined": "12 May 2025", "plan": "Free"};
         setState(() { families.add(newFam); joinedFamilyId = newFam["id"]; });
         await _save();
         Navigator.pop(context);
         Navigator.push(context, MaterialPageRoute(builder: (_) => FamilyDetailPage(family: newFam, isMine: true)));
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Family ban gayi! 10000 Coin kata")));
-      }, style: ElevatedButton.styleFrom(backgroundColor: Colors.purple, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))), child: const Text("10000 Coin deke Family Banao", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)))),
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Family ban gayi! 50 Coin kata")));
+      }, style: ElevatedButton.styleFrom(backgroundColor: Colors.purple, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))), child: const Text("50 Coin deke Family Banao", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)))),
       const SizedBox(height: 20),
     ]))));
   }
@@ -74,7 +74,6 @@ class _FamilyPageState extends State<FamilyPage> {
   }
 
   void onJoin(Map<String, dynamic> fam) async {
-    // Dusre ki Family Join - FREE, koi coin nahi
     setState(() => joinedFamilyId = fam["id"]);
     await _save();
     Navigator.push(context, MaterialPageRoute(builder: (_) => FamilyDetailPage(family: fam, isMine: false)));
@@ -89,7 +88,7 @@ class _FamilyPageState extends State<FamilyPage> {
         const SizedBox(height: 4),
         const Text("Apni Family banao ya kisi aur ki Join karo", style: TextStyle(color: Colors.grey)),
         const SizedBox(height: 16),
-        GestureDetector(onTap: openCreateForm, child: Container(width: double.infinity, padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: Colors.purple, borderRadius: BorderRadius.circular(16)), child: const Row(children: [Icon(Icons.add_circle, color: Colors.white, size: 30), SizedBox(width: 10), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text("+ Create Family", style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold)), Text("10000 Coin lagega", style: TextStyle(color: Colors.white70))])), Icon(Icons.arrow_forward_ios, color: Colors.white, size: 18)]))),
+        GestureDetector(onTap: openCreateForm, child: Container(width: double.infinity, padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: Colors.purple, borderRadius: BorderRadius.circular(16)), child: const Row(children: [Icon(Icons.add_circle, color: Colors.white, size: 30), SizedBox(width: 10), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text("+ Create Family", style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold)), Text("50 Coin lagega", style: TextStyle(color: Colors.white70))])), Icon(Icons.arrow_forward_ios, color: Colors.white, size: 18)]))),
         const SizedBox(height: 20),
         const Text("Family List", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         const SizedBox(height: 10),
@@ -108,7 +107,6 @@ class _FamilyPageState extends State<FamilyPage> {
   }
 }
 
-// ANDAR WALA PAGE - Family banne / Join ke baad
 class FamilyDetailPage extends StatelessWidget {
   final Map<String, dynamic> family;
   final bool isMine;
