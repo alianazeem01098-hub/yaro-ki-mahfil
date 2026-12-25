@@ -3,6 +3,7 @@ import 'home_page.dart';
 import 'family_page.dart';
 import 'live_page.dart';
 import 'moments_page.dart';
+import 'me_page.dart';
 import 'room_page.dart';
 void main() { runApp(const MyApp()); }
 class MyApp extends StatelessWidget {
@@ -18,13 +19,7 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int index = 0;
   @override Widget build(BuildContext context) {
-    List<Widget> pages = [
-      const HomePage(),
-      const FamilyPage(),
-      const LivePage(),
-      const MomentsPage(),
-      const Center(child: Text('Me - Jaldi aa raha hai', style: TextStyle(color: Colors.white, fontSize: 20))),
-    ];
+    List<Widget> pages = [const HomePage(), const FamilyPage(), const LivePage(), const MomentsPage(), const MePage()];
     return Scaffold(
       backgroundColor: const Color(0xFF2A1052),
       body: SafeArea(child: pages[index]),
