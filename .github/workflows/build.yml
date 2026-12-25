@@ -21,6 +21,7 @@ jobs:
           cp -r assets /tmp/app/ 2>/dev/null || true
           cd /tmp/app
           flutter pub add zego_uikit_prebuilt_live_audio_room:3.14.0
+          flutter pub add floating:3.0.0
           flutter pub get
           sed -i 's/minSdk.*/minSdk = 24/' android/app/build.gradle.kts 2>/dev/null || true
           sed -i 's/minSdkVersion.*/minSdkVersion 24/' android/app/build.gradle 2>/dev/null || true
