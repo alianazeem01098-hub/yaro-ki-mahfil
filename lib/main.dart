@@ -1,21 +1,59 @@
 import 'package:flutter/material.dart';
-import 'lib/home_screen.dart';
-import 'lib/room_screen.dart';
-import 'lib/family_screen.dart';
-import 'lib/moments_screen.dart';
-import 'lib/profile_screen.dart';
-void main(){runApp(MaterialApp(home: MainApp(),debugShowCheckedModeBanner:false,theme: ThemeData(scaffoldBackgroundColor: Color(0xFF2A0A4A))));}
-class MainApp extends StatefulWidget{State<MainApp> createState()=>_M();}
-class _M extends State<MainApp>{
-int i=0;
-@override Widget build(BuildContext c){
-  List<Widget> pages=[HomeScreen(),RoomScreen(),FamilyScreen(),MomentsScreen(),ProfileScreen()];
-  return Scaffold(body:SafeArea(child:pages[i]),bottomNavigationBar:BottomNavigationBar(currentIndex:i,onTap:(v)=>setState(()=>i=v),backgroundColor:Color(0xFF1A0B2E),selectedItemColor:Colors.white,unselectedItemColor:Colors.white54,type:BottomNavigationBarType.fixed,items:[
-    BottomNavigationBarItem(icon:Icon(Icons.home),label:'Home'),
-    BottomNavigationBarItem(icon:Icon(Icons.mic),label:'Room'),
-    BottomNavigationBarItem(icon:Icon(Icons.group),label:'Family'),
-    BottomNavigationBarItem(icon:Icon(Icons.photo),label:'Moments'),
-    BottomNavigationBarItem(icon:Icon(Icons.person),label:'Profile'),
-  ]));
+import 'profile_page.dart';
+
+void main() {
+  runApp(const MyApp());
 }
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Yaro Ki Mahfil',
+      theme: ThemeData.dark(),
+      home: const MainScreen(),
+    );
+  }
+}
+
+class MainScreen extends StatefulWidget {
+  const MainScreen({super.key});
+  @override
+  State<MainScreen> createState() => _MainScreenState();
+}
+
+class _MainScreenState extends State<MainScreen> {
+  int _index = 0;
+
+  final List<Widget> _pages = const [
+    Center(child: Text('Home Page', style: TextStyle(fontSize: 22))),
+    Center(child: Text('Room Page', style: TextStyle(fontSize: 22))),
+    Center(child: Text('Family Page', style: TextStyle(fontSize: 22))),
+    Center(child: Text('Moments Page', style: TextStyle(fontSize: 22))),
+    ProfilePage(),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: _pages[_index],
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _index,
+        onTap: (i) => setState(() => _index = i),
+        type: BottomNavigationBarType.fixed,
+        backgroundColor: const Color(0xFF2A0A4A),
+        selectedItemColor: Colors.pink,
+        unselectedItemColor: Colors.white70,
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+          BottomNavigationBarItem(icon: Icon(Icons.meeting_room), label: 'Room'),
+          BottomNavigationBarItem(icon: Icon(Icons.family_restroom), label: 'Family'),
+          BottomNavigationBarItem(icon: Icon(Icons.photo), label: 'Moments'),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
+        ],
+      ),
+    );
+  }
 }
