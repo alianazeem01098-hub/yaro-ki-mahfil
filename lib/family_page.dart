@@ -22,10 +22,13 @@ class _FamilyPageState extends State<FamilyPage> {
   Future<void> _load() async {
     final p = await SharedPreferences.getInstance();
     final listStr = p.getString('my_families');
-    if (listStr != null) families = List<Map<String, dynamic>>.from(jsonDecode(listStr).map((e) => Map<String, dynamic>.from(e)));
+    if (listStr != null) {
+      final List decoded = jsonDecode(listStr) as List;
+      families = decoded.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+    }
     myCoins = p.getInt('coins') ?? 15000;
     joinedFamilyId = p.getString('joined_family');
-    setState(() {});
+    if (mounted) setState(() {});
   }
 
   Future<void> _save() async {
@@ -58,8 +61,8 @@ class _FamilyPageState extends State<FamilyPage> {
         if (nameCtrl.text.isEmpty || roomCtrl.text.isEmpty) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Naam aur Room Name bharo"))); return; }
         if (myCoins < 50) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Coins kam hai! 50 Coin chahiye"))); return; }
         setState(() { myCoins -= 50; });
-        final newFam = {"id": idCtrl.text.isEmpty ? "7767" : idCtrl.text, "name": nameCtrl.text, "dob": dobCtrl.text, "room": roomCtrl.text, "idNo": idNoCtrl.text, "members": 1, "joined": "12 May 2025", "plan": "Free"};
-        setState(() { families.add(newFam); joinedFamilyId = newFam["id"]; });
+        final Map<String, dynamic> newFam = {"id": idCtrl.text.isEmpty ? "7767" : idCtrl.text, "name": nameCtrl.text, "dob": dobCtrl.text, "room": roomCtrl.text, "idNo": idNoCtrl.text, "members": 1, "joined": "12 May 2025", "plan": "Free"};
+        setState(() { families.add(newFam); joinedFamilyId = newFam["id"].toString(); });
         await _save();
         Navigator.pop(context);
         Navigator.push(context, MaterialPageRoute(builder: (_) => FamilyDetailPage(family: newFam, isMine: true)));
@@ -74,7 +77,7 @@ class _FamilyPageState extends State<FamilyPage> {
   }
 
   void onJoin(Map<String, dynamic> fam) async {
-    setState(() => joinedFamilyId = fam["id"]);
+    setState(() => joinedFamilyId = fam["id"].toString());
     await _save();
     Navigator.push(context, MaterialPageRoute(builder: (_) => FamilyDetailPage(family: fam, isMine: false)));
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("${fam["name"]} join ho gayi - Free! Koi coin nahi laga")));
@@ -94,11 +97,11 @@ class _FamilyPageState extends State<FamilyPage> {
         const SizedBox(height: 10),
         if (families.isEmpty) Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)), child: const Column(children: [Icon(Icons.groups, size: 40, color: Colors.purple), SizedBox(height: 8), Text("Abhi koi Family nahi hai", style: TextStyle(fontWeight: FontWeight.bold)), Text("Pehli Family tum banao ya Join karo", style: TextStyle(color: Colors.grey))])),
         ...families.map((f) {
-          bool isJoined = joinedFamilyId == f["id"];
+          bool isJoined = joinedFamilyId == f["id"].toString();
           return Container(margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)), child: Row(children: [
-            CircleAvatar(radius: 26, backgroundColor: Colors.purple, child: Text(f["name"].toString().substring(0, 1).toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold))),
+            CircleAvatar(radius: 26, backgroundColor: Colors.purple, child: Text(f["name"].toString().isEmpty ? "F" : f["name"].toString().substring(0, 1).toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold))),
             const SizedBox(width: 12),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(f["name"], style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)), Text("ID: ${f["id"]} • Room: ${f["room"]} • ${f["members"]} Members", style: const TextStyle(color: Colors.grey, fontSize: 12))])),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(f["name"].toString(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)), Text("ID: ${f["id"]} • Room: ${f["room"]} • ${f["members"]} Members", style: const TextStyle(color: Colors.grey, fontSize: 12))])),
             GestureDetector(onTap: () => onJoin(f), child: Container(padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10), decoration: BoxDecoration(color: isJoined ? Colors.green : Colors.purple, borderRadius: BorderRadius.circular(20)), child: Text(isJoined ? "Open" : "Join", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)))),
           ]));
         }).toList(),
@@ -113,10 +116,10 @@ class FamilyDetailPage extends StatelessWidget {
   const FamilyDetailPage({super.key, required this.family, required this.isMine});
   @override
   Widget build(BuildContext context) {
-    return Scaffold(backgroundColor: const Color(0xFFF8F0FF), appBar: AppBar(backgroundColor: Colors.purple, title: Text(family["name"], style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), leading: IconButton(icon: const Icon(Icons.arrow_back, color: Colors.white), onPressed: () => Navigator.pop(context))),
+    return Scaffold(backgroundColor: const Color(0xFFF8F0FF), appBar: AppBar(backgroundColor: Colors.purple, title: Text(family["name"].toString(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), leading: IconButton(icon: const Icon(Icons.arrow_back, color: Colors.white), onPressed: () => Navigator.pop(context))),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: Colors.purple, borderRadius: BorderRadius.circular(18)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(isMine ? "Meri Family 👑" : family["name"], style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)), Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(20)), child: const Text("Edit", style: TextStyle(color: Colors.white)))]),
+          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(isMine ? "Meri Family 👑" : family["name"].toString(), style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)), Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(20)), child: const Text("Edit", style: TextStyle(color: Colors.white)))]),
           const SizedBox(height: 10),
           Text("Family ID ${family["id"]}", style: const TextStyle(color: Colors.white70)),
           const SizedBox(height: 12),
