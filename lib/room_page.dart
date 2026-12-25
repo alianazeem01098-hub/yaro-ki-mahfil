@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 class RoomPage extends StatefulWidget {
-  const RoomPage({super.key});
+  final String? title;
+  const RoomPage({super.key, this.title});
   @override
   State<RoomPage> createState() => _RoomPageState();
 }
@@ -92,9 +93,9 @@ class _RoomPageState extends State<RoomPage> {
                   ),
                 ),
                 const SizedBox(width: 10),
-                const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text("Mahfil Room", style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
-                  Text("ID: 7700001", style: TextStyle(color: Colors.white70, fontSize: 12)),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(widget.title ?? "Mahfil Room", style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                  const Text("ID: 7700001", style: TextStyle(color: Colors.white70, fontSize: 12)),
                 ])),
                 GestureDetector(
                   onTap: openSettings,
