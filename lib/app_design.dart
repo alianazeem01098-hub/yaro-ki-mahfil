@@ -14,3 +14,4 @@ class AppDesign {
 
   static BoxDecoration cardBox() => BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16));
   static BoxDecoration darkCard() => BoxDecoration(color: Colors.white12, borderRadius: BorderRadius.circular(16));
+}
