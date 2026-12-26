@@ -17,10 +17,9 @@ jobs:
       - name: Fix android folder
         run: |
           cp android/app/google-services.json /tmp/google-services.json
-          cp android/app/src/main/AndroidManifest.xml /tmp/AndroidManifest.xml
-          flutter create . --org com.example --project-name helloworld --overwrite
+          rm -rf android
+          flutter create . --org com.example --project-name helloworld
           cp /tmp/google-services.json android/app/google-services.json
-          cp /tmp/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
