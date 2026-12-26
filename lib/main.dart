@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'home_page.dart';
+import 'live_page.dart';
 import 'family_page.dart';
 import 'moments_page.dart';
 import 'profile_page.dart';
@@ -30,8 +31,7 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int index = 0;
-  final pages = const [HomePage(), FamilyPage(), MomentsPage(), EventsPage(), ProfilePage()];
-  final titles = ["Home", "Family", "Moments", "Events", "Profile"];
+  final pages = const [HomePage(), LivePage(), FamilyPage(), MomentsPage(), EventsPage(), ProfilePage()];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -45,6 +45,7 @@ class _MainScreenState extends State<MainScreen> {
         onTap: (i) => setState(() => index = i),
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
+          BottomNavigationBarItem(icon: Icon(Icons.live_tv), label: "Live"),
           BottomNavigationBarItem(icon: Icon(Icons.groups), label: "Family"),
           BottomNavigationBarItem(icon: Icon(Icons.photo), label: "Moments"),
           BottomNavigationBarItem(icon: Icon(Icons.casino), label: "Events"),
