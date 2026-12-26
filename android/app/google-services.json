@@ -1,26 +1,36 @@
 {
   "project_info": {
-    "project_number": "1035434763975",
+    "project_number": "961858561543",
     "project_id": "yaro-ki-mahfil",
     "storage_bucket": "yaro-ki-mahfil.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1035434763975:android:TERA_APP_ID_YAHAN",
+        "mobilesdk_app_id": "1:961858561543:android:5a3a315ead43b583a22ca2",
         "android_client_info": {
           "package_name": "com.example.helloworld"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "961858561543-6dvvgmqam1s1l8heqhon22vpmj89kng65.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
-          "current_key": "TERI_API_KEY_YAHAN"
+          "current_key": "AIzaSyBkVDGCMVXxdab81MbdiTNXkswNC1whpRQ"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "961858561543-6dvvgmqam1s1l8heqhon22vpmj89kng65.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
