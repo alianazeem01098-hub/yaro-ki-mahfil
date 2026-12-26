@@ -21,7 +21,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.helloworld"
-        minSdk = flutter.minSdkVersion
+        minSdk = 23
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -39,4 +39,5 @@ flutter {
 }
 
 dependencies {
+    implementation("com.google.firebase:firebase-analytics")
 }
