@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await Firebase.initializeApp();
   runApp(const MyApp());
 }
 
@@ -128,9 +127,6 @@ class HomeTab extends StatelessWidget {
         Text('Welcome ${user?.displayName ?? user?.email}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
         const SizedBox(height: 10),
         const Text('Aaj kya karna hai? Neeche se Family, Live ya Rooms me jao.'),
-        const SizedBox(height: 20),
-        Card(child: ListTile(leading: const Icon(Icons.mic), title: const Text('Live Room me Baitho'), subtitle: const Text('Dosto se baat karo'), onTap: () {})),
-        Card(child: ListTile(leading: const Icon(Icons.photo), title: const Text('Moments Dekho'), subtitle: const Text('Yaaro ki photo / yaadein'), onTap: () {})),
       ]),
     );
   }
@@ -140,13 +136,7 @@ class FamilyTab extends StatelessWidget {
   const FamilyTab({super.key});
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Family')),
-      body: ListView(children: const [
-        ListTile(leading: CircleAvatar(child: Icon(Icons.family_restroom)), title: Text('Meri Family'), subtitle: Text('Apne parivaar wale yaar')),
-        ListTile(leading: CircleAvatar(child: Icon(Icons.group_add)), title: Text('Naya Group Banao'), subtitle: Text('Apne yaaro ko jodo')),
-      ]),
-    );
+    return Scaffold(appBar: AppBar(title: const Text('Family')), body: const Center(child: Text('Meri Family')));
   }
 }
 
@@ -154,10 +144,7 @@ class LiveTab extends StatelessWidget {
   const LiveTab({super.key});
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Live')),
-      body: const Center(child: Text('Live wale yahan dikhenge\nRooms me jaake Live baitho')),
-    );
+    return Scaffold(appBar: AppBar(title: const Text('Live')), body: const Center(child: Text('Live wale yahan dikhenge')));
   }
 }
 
@@ -177,13 +164,7 @@ class RoomsTab extends StatelessWidget {
             itemCount: docs.length,
             itemBuilder: (context, i) {
               Map<String, dynamic> d = docs[i].data() as Map<String, dynamic>;
-              return ListTile(
-                leading: const CircleAvatar(child: Icon(Icons.mic)),
-                title: Text(d['name'] ?? 'Room'),
-                subtitle: Text('Host: ${d['host'] ?? ''}'),
-                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => RoomChat(roomId: docs[i].id, roomName: d['name'] ?? 'Room'))),
-              );
+              return ListTile(title: Text(d['name'] ?? 'Room'), subtitle: Text('Host: ${d['host'] ?? ''}'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => RoomChat(roomId: docs[i].id, roomName: d['name'] ?? 'Room'))));
             },
           );
         },
@@ -206,16 +187,7 @@ class MeTab extends StatelessWidget {
     final user = FirebaseAuth.instance.currentUser;
     return Scaffold(
       appBar: AppBar(title: const Text('Me')),
-      body: Center(
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          const CircleAvatar(radius: 40, child: Icon(Icons.person, size: 40)),
-          const SizedBox(height: 10),
-          Text(user?.displayName ?? 'Yaar', style: const TextStyle(fontSize: 20)),
-          Text(user?.email ?? ''),
-          const SizedBox(height: 20),
-          ElevatedButton(onPressed: () => FirebaseAuth.instance.signOut(), child: const Text('Logout')),
-        ]),
-      ),
+      body: Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text(user?.displayName ?? 'Yaar'), Text(user?.email ?? ''), const SizedBox(height: 20), ElevatedButton(onPressed: () => FirebaseAuth.instance.signOut(), child: const Text('Logout'))])),
     );
   }
 }
@@ -242,22 +214,14 @@ class _RoomChatState extends State<RoomChat> {
     return Scaffold(
       appBar: AppBar(title: Text(widget.roomName)),
       body: Column(children: [
-        Expanded(
-          child: StreamBuilder<QuerySnapshot>(
-            stream: FirebaseFirestore.instance.collection('rooms').doc(widget.roomId).collection('messages').orderBy('time').snapshots(),
-            builder: (context, snap) {
-              if (!snap.hasData) return const Center(child: CircularProgressIndicator());
-              return ListView(children: snap.data!.docs.map((d) {
-                Map<String, dynamic> m = d.data() as Map<String, dynamic>;
-                return ListTile(title: Text(m['sender'] ?? ''), subtitle: Text(m['text'] ?? ''));
-              }).toList());
-            },
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(8),
-          child: Row(children: [Expanded(child: TextField(controller: msgC, decoration: const InputDecoration(hintText: 'Baith ke baat karo...'))), IconButton(onPressed: send, icon: const Icon(Icons.send))]),
-        ),
+        Expanded(child: StreamBuilder<QuerySnapshot>(stream: FirebaseFirestore.instance.collection('rooms').doc(widget.roomId).collection('messages').orderBy('time').snapshots(), builder: (context, snap) {
+          if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+          return ListView(children: snap.data!.docs.map((d) {
+            Map<String, dynamic> m = d.data() as Map<String, dynamic>;
+            return ListTile(title: Text(m['sender'] ?? ''), subtitle: Text(m['text'] ?? ''));
+          }).toList());
+        })),
+        Padding(padding: const EdgeInsets.all(8), child: Row(children: [Expanded(child: TextField(controller: msgC, decoration: const InputDecoration(hintText: 'Baith ke baat karo...'))), IconButton(onPressed: send, icon: const Icon(Icons.send))])),
       ]),
     );
   }
