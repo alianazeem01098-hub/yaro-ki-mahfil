@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "961858561543",
+    "project_id": "yaro-ki-mahfil",
+    "storage_bucket": "yaro-ki-mahfil.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:961858561543:android:5a3a315ead43b583a22ca2",
+        "android_client_info": {
+          "package_name": "com.example.helloworld"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBKvDGCMVXxdab8lMbdiTNXksWNC1whpRQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
