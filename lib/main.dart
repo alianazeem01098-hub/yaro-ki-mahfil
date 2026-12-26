@@ -5,6 +5,7 @@ import 'family_page.dart';
 import 'moments_page.dart';
 import 'profile_page.dart';
 import 'events_page.dart';
+import 'friends_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -31,7 +32,7 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int index = 0;
-  final pages = const [HomePage(), LivePage(), FamilyPage(), MomentsPage(), EventsPage(), ProfilePage()];
+  final pages = const [HomePage(), LivePage(), FamilyPage(), MomentsPage(), EventsPage(), FriendsPage(), ProfilePage()];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -49,6 +50,7 @@ class _MainScreenState extends State<MainScreen> {
           BottomNavigationBarItem(icon: Icon(Icons.groups), label: "Family"),
           BottomNavigationBarItem(icon: Icon(Icons.photo), label: "Moments"),
           BottomNavigationBarItem(icon: Icon(Icons.casino), label: "Events"),
+          BottomNavigationBarItem(icon: Icon(Icons.search), label: "Friends"),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: "Profile"),
         ],
       ),
