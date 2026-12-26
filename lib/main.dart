@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'home_page.dart';
 import 'family_page.dart';
 import 'live_page.dart';
@@ -7,11 +6,7 @@ import 'moments_page.dart';
 import 'me_page.dart';
 import 'room_page.dart';
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  try {
-    await Firebase.initializeApp();
-  } catch (_) {}
+void main() {
   runApp(const MyApp());
 }
 
