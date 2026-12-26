@@ -143,14 +143,29 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
   @override
   Widget build(BuildContext context) {
     List moments = fam["moments"] ?? [];
-    return Scaffold(backgroundColor: const Color(0xFFF8F0FF), appBar: AppBar(backgroundColor: Colors.purple, title: Text(fam["name"].toString(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), leading: IconButton(icon: const Icon(Icons.arrow_back, color: Colors.white), onPressed: () => Navigator.pop(context))),
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8F0FF),
+      appBar: AppBar(backgroundColor: Colors.purple, title: Text(fam["name"].toString(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), leading: IconButton(icon: const Icon(Icons.arrow_back, color: Colors.white), onPressed: () => Navigator.pop(context))),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: Colors.purple, borderRadius: BorderRadius.circular(18)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            GestureDetector(onTap: _pickDP, child: Stack(children: [CircleAvatar(radius: 32, backgroundColor: Colors.white, child: Text((fam["dp"] ?? "👨‍👩‍👧‍👦").toString(), style: const TextStyle(fontSize: 30))), Positioned(bottom: 0, right: 0, child: Container(padding: const EdgeInsets.all(4), decoration: const BoxDecoration(color: Colors.orange, shape: BoxShape.circle), child: const Icon(Icons.camera_alt, size: 14, color: Colors.white)))])),
+            GestureDetector(
+              onTap: _pickDP,
+              child: Stack(children: [
+                CircleAvatar(radius: 32, backgroundColor: Colors.white, child: Text((fam["dp"] ?? "👨‍👩‍👧‍👦").toString(), style: const TextStyle(fontSize: 30))),
+                Positioned(bottom: 0, right: 0, child: Container(padding: const EdgeInsets.all(4), decoration: const BoxDecoration(color: Colors.orange, shape: BoxShape.circle), child: const Icon(Icons.camera_alt, size: 14, color: Colors.white))),
+              ]),
+            ),
             const SizedBox(width: 14),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(fam["name"].toString(), style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)), const SizedBox(height: 2), Text("Family ID ${fam["id"]}", style: const TextStyle(color: Colors.white70))])),
-            GestureDetector(onTap: _editName, child: Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7), decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(20)), child: const Row(children: [Icon(Icons.edit, size: 14, color: Colors.white), SizedBox(width: 4), Text("Edit", style: TextStyle(color: Colors.white))])),
+            GestureDetector(
+              onTap: _editName,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(20)),
+                child: const Row(children: [Icon(Icons.edit, size: 14, color: Colors.white), SizedBox(width: 4), Text("Edit", style: TextStyle(color: Colors.white))]),
+              ),
+            ),
           ]),
           const SizedBox(height: 14),
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text("Members\n${fam["members"]}", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), Text("Joined\n${fam["joined"]}", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), Text("Plan\n${fam["plan"]}", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold))]),
@@ -159,7 +174,15 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
         Row(children: [
           Expanded(child: GestureDetector(onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => FamilyChatPage(familyId: fam["id"].toString(), familyName: fam["name"].toString()))), child: _box("Family Chat", "Talk with everyone", Icons.chat))),
           const SizedBox(width: 12),
-          Expanded(child: GestureDetector(onTap: () async { final res = await Navigator.push(context, MaterialPageRoute(builder: (_) => FamilyTasksPage(tasksDone: List<bool>.from((fam["tasks"] as List).isEmpty ? List.generate(7, (_) => false) : (fam["tasks"] as List).map((e) => e == true).toList()))); if (res != null) { fam["tasks"] = res; _update(); } }, child: _box("Daily Tasks", "$doneTasks out of 7", Icons.task))),
+          Expanded(
+            child: GestureDetector(
+              onTap: () async {
+                final res = await Navigator.push(context, MaterialPageRoute(builder: (_) => FamilyTasksPage(tasksDone: List<bool>.from((fam["tasks"] as List).isEmpty ? List.generate(7, (_) => false) : (fam["tasks"] as List).map((e) => e == true).toList())));
+                if (res != null) { fam["tasks"] = res; _update(); }
+              },
+              child: _box("Daily Tasks", "$doneTasks out of 7", Icons.task),
+            ),
+          ),
         ]),
         const SizedBox(height: 16),
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [const Text("Moments", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)), GestureDetector(onTap: _addMoment, child: const Text("See All", style: TextStyle(color: Colors.purple, fontWeight: FontWeight.bold)))]),
