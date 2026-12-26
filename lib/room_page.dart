@@ -1,40 +1,84 @@
 import 'package:flutter/material.dart';
 import 'app_design.dart';
 
-class RoomPage extends StatelessWidget {
+class RoomPage extends StatefulWidget {
   final String title;
   const RoomPage({super.key, required this.title});
+  @override
+  State<RoomPage> createState() => _RoomPageState();
+}
+
+class _RoomPageState extends State<RoomPage> {
+  bool _micOn = false;
+  List<String> speakers = ['Host Yaar', 'Yaar 2', 'Yaar 3'];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppDesign.bg,
-      appBar: AppBar(backgroundColor: AppDesign.bg, title: Text(title, style: const TextStyle(color: Colors.white))),
+      appBar: AppBar(backgroundColor: AppDesign.bg, title: Text(widget.title, style: const TextStyle(color: Colors.white))),
       body: Column(
         children: [
           Expanded(
             child: GridView.builder(
               padding: const EdgeInsets.all(16),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4, crossAxisSpacing: 12, mainAxisSpacing: 12),
-              itemCount: 8,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, crossAxisSpacing: 12, mainAxisSpacing: 12),
+              itemCount: speakers.length + 3,
               itemBuilder: (context, i) {
-                return Column(
-                  children: [
-                    CircleAvatar(radius: 28, backgroundColor: Colors.pink.shade200, child: Text('Y${i + 1}', style: const TextStyle(color: Colors.white))),
-                    const SizedBox(height: 4),
-                    Text('Yaar ${i + 1}', style: const TextStyle(color: Colors.white, fontSize: 12)),
-                  ],
+                if (i < speakers.length) {
+                  return Container(
+                    decoration: AppDesign.darkCard(),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const CircleAvatar(backgroundColor: Colors.pink, child: Icon(Icons.person, color: Colors.white)),
+                        const SizedBox(height: 6),
+                        Text(speakers[i], style: const TextStyle(color: Colors.white, fontSize: 12)),
+                        const Icon(Icons.mic, size: 16, color: Colors.green),
+                      ],
+                    ),
+                  );
+                }
+                return Container(
+                  decoration: AppDesign.darkCard(),
+                  child: const Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [Icon(Icons.add, color: Colors.white54), Text('Khali Seat', style: TextStyle(color: Colors.white54, fontSize: 12))],
+                  ),
                 );
               },
             ),
           ),
-          Padding(
+          Container(
             padding: const EdgeInsets.all(16),
+            color: Colors.black26,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: const [
-                CircleAvatar(backgroundColor: Colors.white24, child: Icon(Icons.mic, color: Colors.white)),
-                CircleAvatar(backgroundColor: Colors.pink, radius: 30, child: Icon(Icons.call_end, color: Colors.white)),
-                CircleAvatar(backgroundColor: Colors.white24, child: Icon(Icons.chat, color: Colors.white)),
+              children: [
+                FloatingActionButton(
+                  heroTag: 'mic',
+                  backgroundColor: _micOn ? AppDesign.pink : Colors.white24,
+                  onPressed: () => setState(() => _micOn = !_micOn),
+                  child: Icon(_micOn ? Icons.mic : Icons.mic_off, color: Colors.white),
+                ),
+                FloatingActionButton(
+                  heroTag: 'chat',
+                  backgroundColor: Colors.white24,
+                  onPressed: () {},
+                  child: const Icon(Icons.chat, color: Colors.white),
+                ),
+                FloatingActionButton(
+                  heroTag: 'gift',
+                  backgroundColor: AppDesign.gold,
+                  onPressed: () {},
+                  child: const Icon(Icons.card_giftcard, color: Colors.white),
+                ),
+                FloatingActionButton(
+                  heroTag: 'leave',
+                  backgroundColor: Colors.red,
+                  onPressed: () => Navigator.pop(context),
+                  child: const Icon(Icons.call_end, color: Colors.white),
+                ),
               ],
             ),
           ),
