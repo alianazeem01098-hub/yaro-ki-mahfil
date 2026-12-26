@@ -62,9 +62,9 @@ class _ProfilePageState extends State<ProfilePage> {
           const SizedBox(height: 16),
           ListTile(tileColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), leading: const Icon(Icons.monetization_on, color: Colors.orange), title: const Text("Mere Coins"), trailing: Text("$coins", style: const TextStyle(fontWeight: FontWeight.bold))),
           const SizedBox(height: 10),
-          const ListTile(tileColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), leading: Icon(Icons.settings, color: Colors.purple), title: Text("Settings")),
+          ListTile(tileColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), leading: const Icon(Icons.settings, color: Colors.purple), title: const Text("Settings")),
           const SizedBox(height: 10),
-          const ListTile(tileColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), leading: Icon(Icons.logout, color: Colors.red), title: Text("Logout")),
+          ListTile(tileColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), leading: const Icon(Icons.logout, color: Colors.red), title: const Text("Logout")),
         ],
       ),
     );
