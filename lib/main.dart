@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'app_design.dart';
 import 'home_page.dart';
-import 'family_page.dart';
 import 'live_page.dart';
 import 'moments_page.dart';
+import 'family_page.dart';
 import 'me_page.dart';
 import 'room_page.dart';
 
@@ -16,7 +17,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(scaffoldBackgroundColor: const Color(0xFF2A1052)),
+      title: 'Yaro Ki Mahfil',
+      theme: ThemeData(primarySwatch: Colors.purple, scaffoldBackgroundColor: AppDesign.bg),
       home: const MainScreen(),
     );
   }
@@ -29,31 +31,31 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
-  int index = 0;
+  int _index = 0;
+  final List<Widget> _pages = const [HomePage(), LivePage(), MomentsPage(), FamilyPage(), MePage()];
+
   @override
   Widget build(BuildContext context) {
-    List<Widget> pages = const [HomePage(), FamilyPage(), LivePage(), MomentsPage(), MePage()];
     return Scaffold(
-      backgroundColor: const Color(0xFF2A1052),
-      body: pages[index],
+      body: _pages[_index],
       bottomNavigationBar: BottomNavigationBar(
-        currentIndex: index,
+        currentIndex: _index,
+        onTap: (i) => setState(() => _index = i),
+        backgroundColor: Colors.black,
+        selectedItemColor: AppDesign.pink,
+        unselectedItemColor: Colors.white54,
         type: BottomNavigationBarType.fixed,
-        backgroundColor: Colors.purple,
-        selectedItemColor: Colors.white,
-        unselectedItemColor: Colors.grey,
-        onTap: (i) => setState(() => index = i),
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.family_restroom), label: 'Family'),
           BottomNavigationBarItem(icon: Icon(Icons.live_tv), label: 'Live'),
-          BottomNavigationBarItem(icon: Icon(Icons.video_library), label: 'Moments'),
+          BottomNavigationBarItem(icon: Icon(Icons.photo), label: 'Moments'),
+          BottomNavigationBarItem(icon: Icon(Icons.group), label: 'Family'),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Me'),
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        backgroundColor: Colors.pink,
-        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RoomPage(title: 'Mahfil Room'))),
+        backgroundColor: AppDesign.pink,
+        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RoomPage(title: 'Mera Room'))),
         child: const Icon(Icons.mic, color: Colors.white),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
