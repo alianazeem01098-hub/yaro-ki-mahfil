@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'room_page.dart';
 
@@ -71,8 +72,20 @@ class _LivePageState extends State<LivePage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text("Tera Room - $myName", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Expanded(child: Text("Teri Room ID: $myRoomId", style: const TextStyle(color: Colors.white70))),
+                  GestureDetector(
+                    onTap: () {
+                      Clipboard.setData(ClipboardData(text: myRoomId));
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Room ID Copy ho gayi - WhatsApp pe bhej de")));
+                    },
+                    child: Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)), child: const Text("Copy 📋", style: TextStyle(fontWeight: FontWeight.bold))),
+                  ),
+                ],
+              ),
               const SizedBox(height: 4),
-              Text("Teri Room ID: $myRoomId", style: const TextStyle(color: Colors.white70)),
               const Text("Ye ID dosto ko bhej de, wo isse Join karenge", style: TextStyle(color: Colors.white70, fontSize: 12)),
               const SizedBox(height: 10),
               TextField(
