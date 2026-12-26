@@ -20,9 +20,12 @@ jobs:
           rm -rf android
           flutter create . --org com.example --project-name helloworld
           cp /tmp/google-services.json android/app/google-services.json
-          sed -i 's/minSdk = 21/minSdk = 23/' android/app/build.gradle.kts
-          sed -i 's/id("kotlin-android")/id("kotlin-android")\n    id("com.google.gms.google-services")/' android/app/build.gradle.kts
-          sed -i 's/id("dev.flutter.flutter-gradle-plugin") version "1.0.0" apply false/id("dev.flutter.flutter-gradle-plugin") version "1.0.0" apply false\n    id("com.google.gms.google-services") version "4.4.2" apply false/' android/settings.gradle
+          APPFILE=$(ls android/app/build.gradle*)
+          SETFILE=$(ls android/settings.gradle*)
+          sed -i 's/minSdk 21/minSdk 23/; s/minSdkVersion 21/minSdkVersion 23/; s/minSdk = 21/minSdk = 23/' $APPFILE || true
+          sed -i 's/id("kotlin-android")/id("kotlin-android")\n    id("com.google.gms.google-services")/' $APPFILE || true
+          sed -i "s/apply plugin: 'com.android.application'/apply plugin: 'com.android.application'\napply plugin: 'com.google.gms.google-services'/" $APPFILE || true
+          sed -i 's/id("dev.flutter.flutter-gradle-plugin") version "1.0.0" apply false/id("dev.flutter.flutter-gradle-plugin") version "1.0.0" apply false\n    id("com.google.gms.google-services") version "4.4.2" apply false/' $SETFILE || true
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
