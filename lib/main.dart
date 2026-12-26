@@ -225,3 +225,4 @@ class _RoomChatState extends State<RoomChat> {
       ]),
     );
   }
+}
