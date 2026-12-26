@@ -38,4 +38,4 @@ flutter {
     source = "../.."
 }
 
-dependencies {
+dependencies {}
