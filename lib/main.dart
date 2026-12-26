@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'home_page.dart';
 import 'family_page.dart';
-import 'live_page.dart';
 import 'moments_page.dart';
 import 'profile_page.dart';
-import 'room_page.dart';
+import 'events_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -17,7 +16,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Yaro Ki Mahfil',
-      theme: ThemeData(primarySwatch: Colors.purple, scaffoldBackgroundColor: const Color(0xFFFFF8F0)),
+      theme: ThemeData(primarySwatch: Colors.purple, scaffoldBackgroundColor: const Color(0xFF14082A)),
       home: const MainScreen(),
     );
   }
@@ -30,34 +29,28 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
-  int _index = 0;
-  final List<Widget> _pages = const [HomePage(), FamilyPage(), LivePage(), MomentsPage(), ProfilePage()];
-
+  int index = 0;
+  final pages = const [HomePage(), FamilyPage(), MomentsPage(), EventsPage(), ProfilePage()];
+  final titles = ["Home", "Family", "Moments", "Events", "Profile"];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: _pages[_index],
+      body: pages[index],
       bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _index,
-        onTap: (i) => setState(() => _index = i),
-        backgroundColor: Colors.white,
-        selectedItemColor: Colors.purple,
-        unselectedItemColor: Colors.grey,
+        backgroundColor: const Color(0xFF1B0B38),
+        selectedItemColor: const Color(0xFFFFD700),
+        unselectedItemColor: Colors.white54,
         type: BottomNavigationBarType.fixed,
+        currentIndex: index,
+        onTap: (i) => setState(() => index = i),
         items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.group), label: 'Family'),
-          BottomNavigationBarItem(icon: Icon(Icons.live_tv), label: 'Live'),
-          BottomNavigationBarItem(icon: Icon(Icons.photo), label: 'Moments'),
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Me'),
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
+          BottomNavigationBarItem(icon: Icon(Icons.groups), label: "Family"),
+          BottomNavigationBarItem(icon: Icon(Icons.photo), label: "Moments"),
+          BottomNavigationBarItem(icon: Icon(Icons.casino), label: "Events"),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: "Profile"),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: Colors.purple,
-        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RoomPage(title: 'Mera Room'))),
-        child: const Icon(Icons.mic, color: Colors.white),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
     );
   }
 }
