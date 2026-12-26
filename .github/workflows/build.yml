@@ -14,6 +14,11 @@ jobs:
         with:
           flutter-version: '3.27.4'
           channel: 'stable'
+      - name: Fix android folder
+        run: |
+          cp android/app/google-services.json /tmp/google-services.json
+          flutter create . --org com.example --project-name helloworld
+          cp /tmp/google-services.json android/app/google-services.json
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
