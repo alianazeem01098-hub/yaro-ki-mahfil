@@ -2,8 +2,16 @@ import 'package:flutter/material.dart';
 
 class AppDesign {
   static const Color bg = Color(0xFF2A1052);
-  static const Color card = Color(0xFF3D1A6B);
-  static const Color pink = Colors.pink;
-  static const TextStyle title = TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold);
-  static const TextStyle sub = TextStyle(color: Colors.white70, fontSize: 14);
+  static const Color bg2 = Color(0xFF3D1A6B);
+  static const Color card = Color(0xFFFFFFFF);
+  static const Color pink = Color(0xFFFF4D8D);
+  static const Color gold = Color(0xFFFFC233);
+  static const Color purple = Color(0xFF7B2FF7);
+
+  static TextStyle title(double s) => TextStyle(fontSize: s, fontWeight: FontWeight.bold, color: Colors.white);
+  static TextStyle normal(double s) => TextStyle(fontSize: s, color: Colors.white);
+  static TextStyle small(double s) => TextStyle(fontSize: s, color: Colors.white70);
+
+  static BoxDecoration cardBox() => BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16));
+  static BoxDecoration darkCard() => BoxDecoration(color: Colors.white12, borderRadius: BorderRadius.circular(16));
 }
