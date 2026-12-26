@@ -1,1 +1,0 @@
-src/main/kotlin/com/example/helloworld/MainActivity.kt
