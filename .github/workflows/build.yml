@@ -16,8 +16,25 @@ jobs:
         with:
           flutter-version: '3.27.4'
           channel: 'stable'
+      - run: mkdir -p /tmp/backup && cp android/app/google-services.json /tmp/backup/ || true
       - run: rm -rf android
-      - run: flutter create . --project-name yaro_ki_mahfil --org com.yaro.mahfil
+      - run: flutter create . --project-name helloworld --org com.example
+      - run: mkdir -p android/app && cp /tmp/backup/google-services.json android/app/ || true
+      - run: |
+          python3 -c "
+          import pathlib
+          p = pathlib.Path('android/settings.gradle')
+          t = p.read_text()
+          if 'google-services' not in t:
+              t = t.replace('plugins {', 'plugins {\n    id \"com.google.gms.google-services\" version \"4.4.2\" apply false')
+              p.write_text(t)
+          p2 = pathlib.Path('android/app/build.gradle')
+          t2 = p2.read_text()
+          if 'google-services' not in t2:
+              t2 = t2.replace('plugins {', 'plugins {\n    id \"com.google.gms.google-services\"')
+              p2.write_text(t2)
+          print('patched')
+          "
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
