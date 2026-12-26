@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:image_picker/image_picker.dart';
 
 class FamilyPage extends StatefulWidget {
   const FamilyPage({super.key});
@@ -102,7 +104,7 @@ class _FamilyPageState extends State<FamilyPage> {
                         "members": 1,
                         "joined": "12 May 2025",
                         "plan": "Free",
-                        "dp": "👨‍👩‍👧‍👦",
+                        "dp": "",
                         "tasks": [],
                         "moments": []
                       };
@@ -169,6 +171,13 @@ class _FamilyPageState extends State<FamilyPage> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("${fam["name"]} join ho gayi - Free! Koi coin nahi laga")));
   }
 
+  Widget _dpAvatar(String dp, double r) {
+    if (dp.isNotEmpty) {
+      return CircleAvatar(radius: r, backgroundImage: FileImage(File(dp)));
+    }
+    return CircleAvatar(radius: r, backgroundColor: Colors.purple, child: const Icon(Icons.groups, color: Colors.white));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -217,7 +226,7 @@ class _FamilyPageState extends State<FamilyPage> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
               child: Row(children: [
-                CircleAvatar(radius: 26, backgroundColor: Colors.purple, child: Text((f["dp"] ?? "👪").toString(), style: const TextStyle(fontSize: 22))),
+                _dpAvatar((f["dp"] ?? "").toString(), 26),
                 const SizedBox(width: 12),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(f["name"].toString(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)), Text("ID: ${f["id"]} • Room: ${f["room"]} • ${f["members"]} Members", style: const TextStyle(color: Colors.grey, fontSize: 12))])),
                 GestureDetector(
@@ -251,7 +260,7 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
     fam = Map<String, dynamic>.from(widget.family);
     fam["tasks"] ??= [];
     fam["moments"] ??= [];
-    fam["dp"] ??= "👨‍👩‍👧‍👦";
+    fam["dp"] ??= "";
   }
 
   void _update() {
@@ -259,30 +268,14 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
     setState(() {});
   }
 
-  void _pickDP() {
-    final List<String> dps = ["👨‍👩‍👧‍👦", "👪", "❤️", "🏠", "🌟", "👑", "😍", "🎉", "🙏", "💪", "🦁", "🌸"];
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text("Family DP Chuno"),
-        content: Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: dps.map((e) {
-            return GestureDetector(
-              onTap: () {
-                fam["dp"] = e;
-                _update();
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Family DP lag gayi!")));
-              },
-              child: CircleAvatar(radius: 26, backgroundColor: Colors.purple.shade50, child: Text(e, style: const TextStyle(fontSize: 26))),
-            );
-          }).toList(),
-        ),
-        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text("Band Karo"))],
-      ),
-    );
+  Future<void> _pickDP() async {
+    final picker = ImagePicker();
+    final XFile? img = await picker.pickImage(source: ImageSource.gallery);
+    if (img != null) {
+      fam["dp"] = img.path;
+      _update();
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Family DP lag gayi - Gallery se!")));
+    }
   }
 
   void _editName() {
@@ -309,29 +302,88 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
     );
   }
 
-  void _addMoment() {
-    final c = TextEditingController();
-    showDialog(
+  void _addMoment() async {
+    final titleCtrl = TextEditingController();
+    String imgPath = "";
+    await showDialog(
       context: context,
-      builder: (_) => AlertDialog(
-        title: const Text("Naya Moment"),
-        content: TextField(controller: c, decoration: const InputDecoration(hintText: "Moment ka naam likho - jaise Picnic")),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text("Cancel")),
-          ElevatedButton(
-            onPressed: () {
-              if (c.text.isNotEmpty) {
-                List m = List.from(fam["moments"] ?? []);
-                m.add({"title": c.text, "time": "Abhi"});
-                fam["moments"] = m;
-                _update();
-              }
-              Navigator.pop(context);
-            },
-            child: const Text("Add"),
-          ),
-        ],
+      builder: (_) => StatefulBuilder(
+        builder: (ctx, setD) {
+          return AlertDialog(
+            title: const Text("Apna Moment Post Karo"),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  GestureDetector(
+                    onTap: () async {
+                      final picker = ImagePicker();
+                      final XFile? img = await picker.pickImage(source: ImageSource.gallery);
+                      if (img != null) {
+                        imgPath = img.path;
+                        setD(() {});
+                      }
+                    },
+                    child: Container(
+                      width: double.infinity,
+                      height: 120,
+                      decoration: BoxDecoration(color: Colors.purple.shade50, borderRadius: BorderRadius.circular(12)),
+                      child: imgPath.isEmpty ? const Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.add_a_photo, color: Colors.purple, size: 30), Text("Photo Chuno - Gallery se", style: TextStyle(color: Colors.purple))]) : ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.file(File(imgPath), fit: BoxFit.cover, width: double.infinity)),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(controller: titleCtrl, decoration: const InputDecoration(hintText: "Kuch bhi likho - apna moment...", border: OutlineInputBorder())),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(context), child: const Text("Cancel")),
+              ElevatedButton(
+                onPressed: () {
+                  if (titleCtrl.text.isNotEmpty || imgPath.isNotEmpty) {
+                    List m = List.from(fam["moments"] ?? []);
+                    m.insert(0, {"title": titleCtrl.text.isEmpty ? "Mera Moment" : titleCtrl.text, "time": "Abhi", "image": imgPath, "likes": 0, "liked": false, "boosted": false, "comments": [], "name": "Me", "dp": fam["dp"].toString()});
+                    fam["moments"] = m;
+                    _update();
+                  }
+                  Navigator.pop(context);
+                },
+                child: const Text("Post Karo"),
+              ),
+            ],
+          );
+        },
       ),
+    );
+  }
+
+  void _openComments(int index) {
+    List moments = List.from(fam["moments"] ?? []);
+    Map<String, dynamic> m = Map<String, dynamic>.from(moments[index]);
+    List comments = List.from(m["comments"] ?? []);
+    final c = TextEditingController();
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) {
+        return Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            height: 400,
+            child: Column(
+              children: [
+                const Text("Comments", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 10),
+                Expanded(
+                  child: comments.isEmpty ? const Center(child: Text("Abhi koi comment nahi hai")) : ListView.builder(itemCount: comments.length, itemBuilder: (_, i) => ListTile(leading: const CircleAvatar(child: Icon(Icons.person, size: 16)), title: Text(comments[i].toString()))),
+                ),
+                Row(children: [Expanded(child: TextField(controller: c, decoration: const InputDecoration(hintText: "Comment likho..."))), IconButton(icon: const Icon(Icons.send, color: Colors.purple), onPressed: () { if (c.text.isNotEmpty) { comments.add(c.text); m["comments"] = comments; moments[index] = m; fam["moments"] = moments; _update(); Navigator.pop(context); } })]),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -344,18 +396,23 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
     List<bool> initialTasks = [];
     List current = fam["tasks"] as List;
     if (current.isEmpty) {
-      initialTasks = List.generate(7, (_) => false);
+      initialTasks = List.generate(6, (_) => false);
     } else {
       initialTasks = current.map((e) => e == true).toList();
+      while (initialTasks.length < 6) { initialTasks.add(false); }
+      if (initialTasks.length > 6) initialTasks = initialTasks.sublist(0, 6);
     }
-    final res = await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => FamilyTasksPage(tasksDone: initialTasks)),
-    );
+    final res = await Navigator.push(context, MaterialPageRoute(builder: (_) => FamilyTasksPage(tasksDone: initialTasks)));
     if (res != null) {
       fam["tasks"] = res;
       _update();
     }
+  }
+
+  Widget _familyDp() {
+    String dp = (fam["dp"] ?? "").toString();
+    if (dp.isNotEmpty) return CircleAvatar(radius: 32, backgroundImage: FileImage(File(dp)));
+    return const CircleAvatar(radius: 32, backgroundColor: Colors.white, child: Icon(Icons.groups, color: Colors.purple, size: 30));
   }
 
   @override
@@ -383,12 +440,8 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
                       onTap: _pickDP,
                       child: Stack(
                         children: [
-                          CircleAvatar(radius: 32, backgroundColor: Colors.white, child: Text((fam["dp"] ?? "👨‍👩‍👧‍👦").toString(), style: const TextStyle(fontSize: 30))),
-                          Positioned(
-                            bottom: 0,
-                            right: 0,
-                            child: Container(padding: const EdgeInsets.all(4), decoration: const BoxDecoration(color: Colors.orange, shape: BoxShape.circle), child: const Icon(Icons.camera_alt, size: 14, color: Colors.white)),
-                          ),
+                          _familyDp(),
+                          Positioned(bottom: 0, right: 0, child: Container(padding: const EdgeInsets.all(4), decoration: const BoxDecoration(color: Colors.orange, shape: BoxShape.circle), child: const Icon(Icons.camera_alt, size: 14, color: Colors.white))),
                         ],
                       ),
                     ),
@@ -408,13 +461,7 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                         decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(20)),
-                        child: const Row(
-                          children: [
-                            Icon(Icons.edit, size: 14, color: Colors.white),
-                            SizedBox(width: 4),
-                            Text("Edit", style: TextStyle(color: Colors.white)),
-                          ],
-                        ),
+                        child: const Row(children: [Icon(Icons.edit, size: 14, color: Colors.white), SizedBox(width: 4), Text("Edit", style: TextStyle(color: Colors.white))]),
                       ),
                     ),
                   ],
@@ -436,18 +483,29 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
             children: [
               Expanded(
                 child: GestureDetector(
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => FamilyChatPage(familyId: fam["id"].toString(), familyName: fam["name"].toString()))),
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => FamilyChatPage(familyId: fam["id"].toString(), familyName: fam["name"].toString(), familyDp: (fam["dp"] ?? "").toString()))),
                   child: _box("Family Chat", "Talk with everyone", Icons.chat),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: GestureDetector(
-                  onTap: _openTasks,
-                  child: _box("Daily Tasks", "$doneTasks out of 7", Icons.task),
-                ),
+                child: GestureDetector(onTap: _openTasks, child: _box("Daily Tasks", "$doneTasks out of 6", Icons.task)),
               ),
             ],
+          ),
+          const SizedBox(height: 16),
+          GestureDetector(
+            onTap: _addMoment,
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+              child: Row(children: [
+                _familyDpSmall(),
+                const SizedBox(width: 10),
+                const Expanded(child: Text("Share your moment...", style: TextStyle(color: Colors.grey))),
+                Container(padding: const EdgeInsets.all(8), decoration: const BoxDecoration(color: Colors.purple, shape: BoxShape.circle), child: const Icon(Icons.add, color: Colors.white, size: 18)),
+              ]),
+            ),
           ),
           const SizedBox(height: 16),
           Row(
@@ -458,36 +516,75 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
             ],
           ),
           const SizedBox(height: 10),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              GestureDetector(
-                onTap: _addMoment,
-                child: Column(
-                  children: [
-                    Container(width: 64, height: 64, decoration: BoxDecoration(border: Border.all(color: Colors.purple), borderRadius: BorderRadius.circular(32)), child: const Icon(Icons.add, color: Colors.purple, size: 30)),
-                    const SizedBox(height: 6),
-                    const Text("Add"),
+          if (moments.isEmpty)
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+              child: const Column(children: [Icon(Icons.image, size: 40, color: Colors.purple), SizedBox(height: 8), Text("Abhi koi Real Moment nahi hai", style: TextStyle(fontWeight: FontWeight.bold)), Text("Upar Share your moment dabake apna Moment Post karo", style: TextStyle(color: Colors.grey), textAlign: TextAlign.center)]),
+            ),
+          ...List.generate(moments.length, (idx) {
+            Map<String, dynamic> m = Map<String, dynamic>.from(moments[idx]);
+            String mImg = (m["image"] ?? "").toString();
+            String mDp = (m["dp"] ?? "").toString();
+            bool liked = m["liked"] == true;
+            bool boosted = m["boosted"] == true;
+            int likes = (m["likes"] ?? 0) as int;
+            List cmts = m["comments"] ?? [];
+            return Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: boosted ? Border.all(color: Colors.orange, width: 2) : null),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(children: [
+                    mDp.isNotEmpty ? CircleAvatar(radius: 20, backgroundImage: FileImage(File(mDp))) : const CircleAvatar(radius: 20, backgroundColor: Colors.purple, child: Icon(Icons.person, color: Colors.white, size: 18)),
+                    const SizedBox(width: 10),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(m["name"].toString(), style: const TextStyle(fontWeight: FontWeight.bold)), Text(m["time"].toString(), style: const TextStyle(color: Colors.grey, fontSize: 12))])),
+                    if (boosted) Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: Colors.orange, borderRadius: BorderRadius.circular(12)), child: const Text("BOOSTED 🔥", style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold))),
+                  ]),
+                  const SizedBox(height: 10),
+                  Text(m["title"].toString(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                  if (mImg.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.file(File(mImg), width: double.infinity, height: 200, fit: BoxFit.cover)),
                   ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: moments.isEmpty
-                    ? const Text("Abhi koi Moment nahi hai. + Add dabake apna Moment daalo.", style: TextStyle(color: Colors.grey))
-                    : Column(
-                        children: moments.map((m) {
-                          return Container(
-                            margin: const EdgeInsets.only(bottom: 10),
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
-                            child: Row(children: [const CircleAvatar(backgroundColor: Colors.orange, child: Icon(Icons.image, color: Colors.white)), const SizedBox(width: 10), Expanded(child: Text(m["title"].toString(), style: const TextStyle(fontWeight: FontWeight.bold))), Text(m["time"].toString(), style: const TextStyle(color: Colors.grey))]),
-                          );
-                        }).toList(),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      GestureDetector(
+                        onTap: () {
+                          List mm = List.from(fam["moments"] ?? []);
+                          Map<String, dynamic> nm = Map<String, dynamic>.from(mm[idx]);
+                          nm["liked"] = !liked;
+                          nm["likes"] = liked ? likes - 1 : likes + 1;
+                          mm[idx] = nm;
+                          fam["moments"] = mm;
+                          _update();
+                        },
+                        child: Row(children: [Icon(liked ? Icons.favorite : Icons.favorite_border, color: liked ? Colors.red : Colors.grey), const SizedBox(width: 4), Text("$likes")]),
                       ),
+                      const SizedBox(width: 16),
+                      GestureDetector(onTap: () => _openComments(idx), child: Row(children: [const Icon(Icons.comment_outlined, color: Colors.grey), const SizedBox(width: 4), Text("${cmts.length}")]) ),
+                      const Spacer(),
+                      GestureDetector(
+                        onTap: () {
+                          List mm = List.from(fam["moments"] ?? []);
+                          Map<String, dynamic> nm = Map<String, dynamic>.from(mm[idx]);
+                          nm["boosted"] = !boosted;
+                          mm[idx] = nm;
+                          fam["moments"] = mm;
+                          _update();
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(boosted ? "Boost hat gaya" : "Moment Boost ho gaya! 🔥")));
+                        },
+                        child: Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), decoration: BoxDecoration(color: boosted ? Colors.orange : Colors.purple, borderRadius: BorderRadius.circular(20)), child: Text(boosted ? "Boosted" : "Boost", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ],
-          ),
+            );
+          }),
           const SizedBox(height: 14),
           _rowItem(Icons.card_giftcard, "Family Rewards", "Earn points together"),
           _rowItem(Icons.calendar_today, "Family Calendar", "Upcoming events"),
@@ -495,6 +592,12 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
         ],
       ),
     );
+  }
+
+  Widget _familyDpSmall() {
+    String dp = (fam["dp"] ?? "").toString();
+    if (dp.isNotEmpty) return CircleAvatar(radius: 20, backgroundImage: FileImage(File(dp)));
+    return const CircleAvatar(radius: 20, backgroundColor: Colors.purple, child: Icon(Icons.person, color: Colors.white));
   }
 
   static Widget _box(String t, String s, IconData i) {
@@ -518,7 +621,8 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
 class FamilyChatPage extends StatefulWidget {
   final String familyId;
   final String familyName;
-  const FamilyChatPage({super.key, required this.familyId, required this.familyName});
+  final String familyDp;
+  const FamilyChatPage({super.key, required this.familyId, required this.familyName, required this.familyDp});
   @override
   State<FamilyChatPage> createState() => _FamilyChatPageState();
 }
@@ -527,10 +631,12 @@ class _FamilyChatPageState extends State<FamilyChatPage> {
   List<Map<String, dynamic>> msgs = [];
   final ctrl = TextEditingController();
   final nameCtrl = TextEditingController(text: "Me");
+  String myDp = "";
 
   @override
   void initState() {
     super.initState();
+    myDp = widget.familyDp;
     _load();
   }
 
@@ -543,9 +649,18 @@ class _FamilyChatPageState extends State<FamilyChatPage> {
     setState(() {});
   }
 
+  Future<void> _pickMyDp() async {
+    final picker = ImagePicker();
+    final XFile? img = await picker.pickImage(source: ImageSource.gallery);
+    if (img != null) {
+      setState(() => myDp = img.path);
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Teri DP lag gayi - ab chat me dikhegi")));
+    }
+  }
+
   Future<void> _send() async {
     if (ctrl.text.isEmpty) return;
-    msgs.add({"name": nameCtrl.text.isEmpty ? "Me" : nameCtrl.text, "msg": ctrl.text, "me": true});
+    msgs.add({"name": nameCtrl.text.isEmpty ? "Me" : nameCtrl.text, "msg": ctrl.text, "dp": myDp});
     ctrl.clear();
     final p = await SharedPreferences.getInstance();
     await p.setString('chat_${widget.familyId}', jsonEncode(msgs));
@@ -555,33 +670,54 @@ class _FamilyChatPageState extends State<FamilyChatPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(backgroundColor: Colors.purple, title: Text("${widget.familyName} Chat", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), leading: IconButton(icon: const Icon(Icons.arrow_back, color: Colors.white), onPressed: () => Navigator.pop(context))),
       body: Column(
         children: [
-          Padding(padding: const EdgeInsets.all(10), child: TextField(controller: nameCtrl, decoration: InputDecoration(hintText: "Apna naam likho - jaise Papa, Mummy, Beta", border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)), prefixIcon: const Icon(Icons.person)))),
+          Container(
+            padding: const EdgeInsets.all(10),
+            color: Colors.purple.shade50,
+            child: Row(
+              children: [
+                GestureDetector(onTap: _pickMyDp, child: myDp.isNotEmpty ? CircleAvatar(radius: 22, backgroundImage: FileImage(File(myDp))) : const CircleAvatar(radius: 22, backgroundColor: Colors.purple, child: Icon(Icons.camera_alt, color: Colors.white, size: 18))),
+                const SizedBox(width: 10),
+                Expanded(child: TextField(controller: nameCtrl, style: const TextStyle(color: Colors.black), decoration: InputDecoration(hintText: "Apna naam - Papa / Mummy / Beta", hintStyle: const TextStyle(color: Colors.grey), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)), fillColor: Colors.white, filled: true))),
+                const SizedBox(width: 6),
+                const Text("DP ke liye\nPhoto pe tap karo", style: TextStyle(fontSize: 10, color: Colors.grey), textAlign: TextAlign.center),
+              ],
+            ),
+          ),
           Expanded(
             child: msgs.isEmpty
-                ? const Center(child: Text("Abhi koi chat nahi hai.\nPehla message bhejo!", textAlign: TextAlign.center))
+                ? const Center(child: Text("Abhi koi chat nahi hai.\nPehla message bhejo!", textAlign: TextAlign.center, style: TextStyle(color: Colors.black)))
                 : ListView.builder(
                     padding: const EdgeInsets.all(12),
                     itemCount: msgs.length,
                     itemBuilder: (_, i) {
                       final m = msgs[i];
-                      return Align(
-                        alignment: Alignment.centerLeft,
-                        child: Container(
-                          margin: const EdgeInsets.only(bottom: 8),
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(color: Colors.purple.shade50, borderRadius: BorderRadius.circular(14)),
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(m["name"].toString(), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.purple, fontSize: 12)), Text(m["msg"].toString())]),
-                        ),
+                      String dp = (m["dp"] ?? "").toString();
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          dp.isNotEmpty ? CircleAvatar(radius: 18, backgroundImage: FileImage(File(dp))) : const CircleAvatar(radius: 18, backgroundColor: Colors.purple, child: Icon(Icons.person, color: Colors.white, size: 16)),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Container(
+                              margin: const EdgeInsets.only(bottom: 10),
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(color: Colors.purple.shade50, borderRadius: BorderRadius.circular(14)),
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(m["name"].toString(), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.purple, fontSize: 12)), const SizedBox(height: 2), Text(m["msg"].toString(), style: const TextStyle(color: Colors.black))]),
+                            ),
+                          ),
+                        ],
                       );
                     },
                   ),
           ),
-          Padding(
+          Container(
             padding: const EdgeInsets.all(10),
-            child: Row(children: [Expanded(child: TextField(controller: ctrl, decoration: InputDecoration(hintText: "Message likho...", border: OutlineInputBorder(borderRadius: BorderRadius.circular(20))))), const SizedBox(width: 8), CircleAvatar(backgroundColor: Colors.purple, child: IconButton(icon: const Icon(Icons.send, color: Colors.white), onPressed: _send))]),
+            color: Colors.white,
+            child: Row(children: [Expanded(child: TextField(controller: ctrl, style: const TextStyle(color: Colors.black), decoration: InputDecoration(hintText: "Message likho...", hintStyle: const TextStyle(color: Colors.grey), border: OutlineInputBorder(borderRadius: BorderRadius.circular(20)), fillColor: Colors.grey.shade100, filled: true))), const SizedBox(width: 8), CircleAvatar(backgroundColor: Colors.purple, child: IconButton(icon: const Icon(Icons.send, color: Colors.white), onPressed: _send))]),
           ),
         ],
       ),
@@ -597,7 +733,14 @@ class FamilyTasksPage extends StatefulWidget {
 }
 
 class _FamilyTasksPageState extends State<FamilyTasksPage> {
-  final List<String> tasks = ["Subah jaldi utho", "Prayer / Puja karo", "Exercise / Walk karo", "Mummy-Papa ki help karo", "1 Ghanta Padhai karo", "Room saaf karo", "Phone kam chalao - Family time"];
+  final List<String> tasks = [
+    "Family me ek Msg karna",
+    "New Member ko Gift send karna",
+    "10 Minute Family Room me baithna",
+    "Family Member ko Room me Gift send karna",
+    "Ek Moment Like karna",
+    "Ek Moment Post karna",
+  ];
   late List<bool> done;
 
   @override
@@ -610,21 +753,22 @@ class _FamilyTasksPageState extends State<FamilyTasksPage> {
   Widget build(BuildContext context) {
     int c = done.where((e) => e).length;
     return Scaffold(
-      appBar: AppBar(backgroundColor: Colors.purple, title: const Text("Daily Tasks - 7 Tasks", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), leading: IconButton(icon: const Icon(Icons.arrow_back, color: Colors.white), onPressed: () => Navigator.pop(context, done))),
+      backgroundColor: Colors.white,
+      appBar: AppBar(backgroundColor: Colors.purple, title: const Text("Daily Tasks - 6 Tasks", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), leading: IconButton(icon: const Icon(Icons.arrow_back, color: Colors.white), onPressed: () => Navigator.pop(context, done))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(color: Colors.purple, borderRadius: BorderRadius.circular(16)),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text("$c out of 7 Complete", style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)), const SizedBox(height: 8), LinearProgressIndicator(value: c / 7, color: Colors.white, backgroundColor: Colors.white30)]),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text("$c out of 6 Complete", style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)), const SizedBox(height: 8), LinearProgressIndicator(value: c / 6, color: Colors.white, backgroundColor: Colors.white30)]),
           ),
           const SizedBox(height: 16),
-          ...List.generate(7, (i) {
+          ...List.generate(6, (i) {
             return Container(
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.grey.shade200)),
               child: Row(children: [Checkbox(value: done[i], activeColor: Colors.green, onChanged: (v) => setState(() => done[i] = v ?? false)), const SizedBox(width: 8), Expanded(child: Text(tasks[i], style: TextStyle(fontWeight: FontWeight.bold, decoration: done[i] ? TextDecoration.lineThrough : null))), Icon(done[i] ? Icons.check_circle : Icons.circle_outlined, color: done[i] ? Colors.green : Colors.grey)]),
             );
           }),
