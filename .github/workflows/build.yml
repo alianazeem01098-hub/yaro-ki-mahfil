@@ -1,8 +1,6 @@
 name: Build APK
 
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
 
 jobs:
@@ -16,14 +14,12 @@ jobs:
           java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.32.0'
+          flutter-version: '3.27.4'
           channel: 'stable'
-      - run: |
-          if [ ! -d "android" ]; then
-            flutter create . --org com.yaro.mahfil --project-name yaro_ki_mahfil
-          fi
-          flutter pub get
-          flutter build apk --release
+      - run: rm -rf android
+      - run: flutter create . --project-name yaro_ki_mahfil --org com.yaro.mahfil
+      - run: flutter pub get
+      - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
           name: app-release
