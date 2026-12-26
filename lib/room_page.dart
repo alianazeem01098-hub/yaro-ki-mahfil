@@ -1,5 +1,6 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
-import 'app_design.dart';
+import 'package:image_picker/image_picker.dart';
 
 class RoomPage extends StatefulWidget {
   final String title;
@@ -9,81 +10,46 @@ class RoomPage extends StatefulWidget {
 }
 
 class _RoomPageState extends State<RoomPage> {
-  bool _micOn = false;
-  List<String> speakers = ['Host Yaar', 'Yaar 2', 'Yaar 3'];
+  bool micOn = false;
+  String hostDp = "";
+  String bgDp = "";
+  String selectedFrame = "Normal";
+  List<String> frames = ["Normal", "Golden Frame", "Party Lights", "VIP Frame", "Crown"];
+  List<Map<String, dynamic>> seats = List.generate(8, (i) => {"name": i == 0 ? "Host - love kush" : "Khali Seat ${i + 1}", "taken": i == 0, "mic": i == 0});
+  List<String> chats = ["Ayesha: Hi yaar!", "Bilal: Kya haal hai?", "Noor: Song sunao"];
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppDesign.bg,
-      appBar: AppBar(backgroundColor: AppDesign.bg, title: Text(widget.title, style: const TextStyle(color: Colors.white))),
-      body: Column(
-        children: [
-          Expanded(
-            child: GridView.builder(
-              padding: const EdgeInsets.all(16),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, crossAxisSpacing: 12, mainAxisSpacing: 12),
-              itemCount: speakers.length + 3,
-              itemBuilder: (context, i) {
-                if (i < speakers.length) {
-                  return Container(
-                    decoration: AppDesign.darkCard(),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const CircleAvatar(backgroundColor: Colors.pink, child: Icon(Icons.person, color: Colors.white)),
-                        const SizedBox(height: 6),
-                        Text(speakers[i], style: const TextStyle(color: Colors.white, fontSize: 12)),
-                        const Icon(Icons.mic, size: 16, color: Colors.green),
-                      ],
-                    ),
-                  );
-                }
-                return Container(
-                  decoration: AppDesign.darkCard(),
-                  child: const Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [Icon(Icons.add, color: Colors.white54), Text('Khali Seat', style: TextStyle(color: Colors.white54, fontSize: 12))],
-                  ),
-                );
-              },
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.all(16),
-            color: Colors.black26,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                FloatingActionButton(
-                  heroTag: 'mic',
-                  backgroundColor: _micOn ? AppDesign.pink : Colors.white24,
-                  onPressed: () => setState(() => _micOn = !_micOn),
-                  child: Icon(_micOn ? Icons.mic : Icons.mic_off, color: Colors.white),
-                ),
-                FloatingActionButton(
-                  heroTag: 'chat',
-                  backgroundColor: Colors.white24,
-                  onPressed: () {},
-                  child: const Icon(Icons.chat, color: Colors.white),
-                ),
-                FloatingActionButton(
-                  heroTag: 'gift',
-                  backgroundColor: AppDesign.gold,
-                  onPressed: () {},
-                  child: const Icon(Icons.card_giftcard, color: Colors.white),
-                ),
-                FloatingActionButton(
-                  heroTag: 'leave',
-                  backgroundColor: Colors.red,
-                  onPressed: () => Navigator.pop(context),
-                  child: const Icon(Icons.call_end, color: Colors.white),
-                ),
-              ],
-            ),
-          ),
-        ],
+  Future<void> _pickImage(bool isHost) async {
+    final picker = ImagePicker();
+    final img = await picker.pickImage(source: ImageSource.gallery, imageQuality: 80);
+    if (img == null) return;
+    setState(() { if (isHost) hostDp = img.path; else bgDp = img.path; });
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(isHost ? "Host DP lag gayi" : "Background DP lag gayi")));
+  }
+
+  void _openSettings() {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (_) => Container(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text("Room Settings", style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 16),
+            ListTile(leading: const Icon(Icons.person), title: const Text("Host DP Change"), onTap: () { Navigator.pop(context); _pickImage(true); }),
+            ListTile(leading: const Icon(Icons.image), title: const Text("Background DP Change"), onTap: () { Navigator.pop(context); _pickImage(false); }),
+            const Text("Frame Chuno", style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            Wrap(spacing: 8, children: frames.map((f) => ChoiceChip(label: Text(f), selected: selectedFrame == f, onSelected: (_) => setState(() { selectedFrame = f; Navigator.pop(context); }))).toList()),
+            const SizedBox(height: 20),
+          ],
+        ),
       ),
     );
   }
-}
+
+  void _openChat() {
+    final c = TextEditingController();
+    showModalBottomSheet(context: context, isScrollControlled: true, builder: (ctx) => Padding(padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom), child: Container(height: 420, padding: const EdgeInsets.all(16), child: Column(children: [const Text("Room Chat", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)), Expanded(child: ListView.builder(itemCount: chats.length, itemBuilder: (_, i) => ListTile(leading: const CircleAvatar(child: Icon(Icons.person, size: 16)), title: Text(chats[i])))), Row(children: [Expanded(child: TextField(controller: c, decoration: const InputDecoration(hintText: "Message likho..."))), IconButton(icon: const Icon(Icons.send, color: Colors.purple), onPressed: () { if (c.text.isNotEmpty) setState(() => chats.add("Me:
