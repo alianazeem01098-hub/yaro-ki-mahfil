@@ -10,12 +10,11 @@ class LivePage extends StatefulWidget {
 
 class _LivePageState extends State<LivePage> {
   final joinCtrl = TextEditingController();
+  final myRoomTitleCtrl = TextEditingController(text: "Mahfil Room");
   String myName = "Love Kush";
   String myId = "7767";
   String myRoomId = "";
 
-  // Live Rooms - abhi ye list dikhegi
-  // Baad me Firebase aane pe ye asli Live Rooms ban jayenge
   List<Map<String, String>> liveRooms = [
     {"title": "Mahfil Room", "host": "Love Kush", "id": "7767", "watch": "4"},
     {"title": "Yaro Wali Baat", "host": "Ayesha", "id": "1002", "watch": "986"},
@@ -47,14 +46,14 @@ class _LivePageState extends State<LivePage> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Pehle Room ID likho")));
       return;
     }
-    // Room ID se Room khulega - purana Room design hi khulega
     Navigator.push(context, MaterialPageRoute(builder: (_) => RoomPage(title: 'Room $code')));
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Room $code me ja rahe ho...")));
   }
 
   void _createMyRoom() {
-    Navigator.push(context, MaterialPageRoute(builder: (_) => const RoomPage(title: 'Mahfil Room')));
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Tera Room ban gaya - ID: $myRoomId - Ye ID dosto ko bhej de")));
+    final title = myRoomTitleCtrl.text.isEmpty ? 'Mahfil Room' : myRoomTitleCtrl.text;
+    Navigator.push(context, MaterialPageRoute(builder: (_) => RoomPage(title: title)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Tera Room ban gaya - $title - ID: $myRoomId - Ye ID dosto ko bhej de")));
   }
 
   @override
@@ -65,8 +64,6 @@ class _LivePageState extends State<LivePage> {
         const Text("Live", style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Colors.white)),
         const Text("Abhi live hai, join kar le", style: TextStyle(color: Colors.white70)),
         const SizedBox(height: 12),
-
-        // Mera Room ID Card - Naya, purana design same hai
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(color: const Color(0xFF2A0A4A), borderRadius: BorderRadius.circular(16)),
@@ -77,6 +74,12 @@ class _LivePageState extends State<LivePage> {
               const SizedBox(height: 4),
               Text("Teri Room ID: $myRoomId", style: const TextStyle(color: Colors.white70)),
               const Text("Ye ID dosto ko bhej de, wo isse Join karenge", style: TextStyle(color: Colors.white70, fontSize: 12)),
+              const SizedBox(height: 10),
+              TextField(
+                controller: myRoomTitleCtrl,
+                style: const TextStyle(color: Colors.black),
+                decoration: InputDecoration(hintText: "Apne Room ka naam likho - Jaise Love Kush ki Mahfil", filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+              ),
               const SizedBox(height: 10),
               SizedBox(
                 width: double.infinity,
@@ -90,8 +93,6 @@ class _LivePageState extends State<LivePage> {
           ),
         ),
         const SizedBox(height: 14),
-
-        // Room ID se Join Karo - Naya
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
@@ -122,8 +123,6 @@ class _LivePageState extends State<LivePage> {
         const SizedBox(height: 16),
         const Text("Live Rooms", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
         const SizedBox(height: 10),
-
-        // Live Rooms List - Purana design same rakha hai
         for (var r in liveRooms)
           Container(
             margin: const EdgeInsets.only(bottom: 12),
