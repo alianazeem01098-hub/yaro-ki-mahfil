@@ -16,6 +16,17 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> with SingleTickerProvider
   String? flyingGift;
   String? bigGift;
   int coins = 100;
+String roomDP = "🎤";
+bool isFollowed = false;
+int followers = 128;
+int seatCount = 8;
+bool isLocked = false;
+String lockPass = "";
+bool isVideo = false;
+List<String> topGifters = ["A", "R", "S"];
+List<String> members = ["Ayesha", "Bilal", "Noor"];
+List<String> blocked = ["Bad User 1"];
+List<String> admins = ["Yaar"];
   bool micOn = true;
   bool pkOn = false;
   int pkSeconds = 0;
