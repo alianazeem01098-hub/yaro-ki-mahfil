@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zego_uikit_prebuilt_live_audio_room/zego_uikit_prebuilt_live_audio_room.dart';
@@ -416,8 +417,68 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> with SingleTickerProvider
                 itemCount: chats.length,
                 itemBuilder: (c, i) {
                   var ch = chats[i];
+                  String dpTxt = (ch["dp"] ?? "Y").toString();
+                  String msgTxt = (ch["msg"] ?? "").toString();
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Row(
                       children: [
-                        CircleAvatar(radius: 12, backgroundColor: const Color(0xFFFFD700), child: Text
+                        CircleAvatar(radius: 12, backgroundColor: const Color(0xFFFFD700), child: Text(dpTxt, style: const TextStyle(color: Colors.black, fontSize: 10, fontWeight: FontWeight.bold))),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(15)),
+                          child: Text(msgTxt, style: const TextStyle(color: Colors.white, fontSize: 13, decoration: TextDecoration.none)),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+          if (seatEmoji != null)
+            Positioned(
+              top: MediaQuery.of(context).size.height * 0.24,
+              left: 0, right: 0,
+              child: Center(
+                child: AnimatedBuilder(
+                  animation: dance,
+                  builder: (c, ch) {
+                    double t = dance.value;
+                    return Transform.translate(offset: Offset(0, -20 + (t * 20)), child: Transform.rotate(angle: 0.2 * (t - 0.5), child: Text(seatEmoji!, style: const TextStyle(fontSize: 95, decoration: TextDecoration.none))));
+                  },
+                ),
+              ),
+            ),
+          if (flyingGift != null)
+            Positioned(
+              bottom: 250, left: 0, right: 0,
+              child: Center(child: Text(flyingGift!, style: const TextStyle(fontSize: 60, decoration: TextDecoration.none))),
+            ),
+          if (flyingGift != null)
+            Positioned(
+              bottom: 180, left: 0, right: 0,
+              child: Center(child: Text("MEGA GIFT!", style: const TextStyle(color: Colors.yellow, fontSize: 28, fontWeight: FontWeight.bold, decoration: TextDecoration.none))),
+            ),
+          Positioned(
+            left: 10, right: 10, bottom: 14,
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+              decoration: BoxDecoration(color: Colors.black.withOpacity(0.75), borderRadius: BorderRadius.circular(30)),
+              child: Row(
+                children: [
+                  btn("💬", "Chat", openChat),
+                  btn(micOn ? "🎤" : "🔇", "Mic", () => setState(() { micOn = !micOn; }), active: micOn),
+                  btn("😀", "Emoji", openEmoji),
+                  btn("🎁", "Gift", openGift),
+                  btn("⚔️", "PK", openPK, active: pkOn),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
