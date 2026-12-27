@@ -1,4 +1,3 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:zego_uikit_prebuilt_live_audio_room/zego_uikit_prebuilt_live_audio_room.dart';
 
@@ -9,35 +8,26 @@ class EmojiRoomPage extends StatefulWidget {
   State<EmojiRoomPage> createState() => _EmojiRoomPageState();
 }
 
-class _EmojiRoomPageState extends State<EmojiRoomPage> {
-  List<Widget> flying = [];
+class _EmojiRoomPageState extends State<EmojiRoomPage> with SingleTickerProviderStateMixin {
+  String? bigEmoji;
+  late AnimationController _c;
+  late Animation<double> _scale;
 
-  void sendEmoji(String emoji) {
-    final id = DateTime.now().millisecondsSinceEpoch;
-    final left = Random().nextDouble() * 250 + 30;
-    setState(() {
-      flying.add(Positioned(
-        key: ValueKey(id),
-        left: left,
-        bottom: 120,
-        child: TweenAnimationBuilder(
-          tween: Tween<double>(begin: 0, end: 1),
-          duration: const Duration(seconds: 2),
-          builder: (context, double v, child) {
-            return Opacity(
-              opacity: 1 - v,
-              child: Transform.translate(
-                offset: Offset(0, -v * 350),
-                child: Text(emoji, style: const TextStyle(fontSize: 45)),
-              ),
-            );
-          },
-          onEnd: () {
-            if(mounted) setState(() { flying.removeWhere((w) => (w.key as ValueKey).value == id); });
-          },
-        ),
-      ));
-    });
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 600));
+    _scale = CurvedAnimation(parent: _c, curve: Curves.elasticOut);
+  }
+
+  @override
+  void dispose() { _c.dispose(); super.dispose(); }
+
+  void sendEmoji(String emoji) async {
+    setState(() { bigEmoji = emoji; });
+    _c.reset(); _c.forward();
+    await Future.delayed(const Duration(seconds: 2200));
+    if (mounted) setState(() { bigEmoji = null; });
   }
 
   @override
@@ -52,19 +42,44 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
           roomID: widget.roomID,
           config: ZegoUIKitPrebuiltLiveAudioRoomConfig(),
         ),
-        ...flying,
+
+        // SEAT KE UPAR BADA EMOJI - Yahi teri wali seat hai, 3rd row middle
+        if (bigEmoji != null)
+          Positioned(
+            top: MediaQuery.of(context).size.height * 0.22,
+            left: 0, right: 0,
+            child: Center(
+              child: ScaleTransition(
+                scale: _scale,
+                child: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.black45,
+                    shape: BoxShape.circle,
+                    boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 20)],
+                  ),
+                  child: Text(
+                    bigEmoji!,
+                    style: const TextStyle(fontSize: 90, decoration: TextDecoration.none),
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+        // NEECHE BUTTON PATTI
         Positioned(
           left: 12, right: 12, bottom: 18,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(30)),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+            decoration: BoxDecoration(color: Colors.black.withOpacity(0.7), borderRadius: BorderRadius.circular(30)),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                for (var e in ["😂","❤️","😡","👏","🔥","😮"])
+                for (var e in ["😂","😘","😡","👏","🔥","😮"])
                   GestureDetector(
                     onTap: () => sendEmoji(e),
-                    child: Text(e, style: const TextStyle(fontSize: 30)),
+                    child: Text(e, style: const TextStyle(fontSize: 32, decoration: TextDecoration.none)),
                   ),
               ],
             ),
