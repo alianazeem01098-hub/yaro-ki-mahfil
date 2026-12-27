@@ -279,4 +279,3 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
       ]),
     );
   }
-}
