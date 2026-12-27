@@ -53,8 +53,9 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
   @override
   void initState() {
     super.initState();
+    // Seat pe Naam ke liye - chota saaf naam, lambi ID nahi
     myUserID = "user_${DateTime.now().millisecondsSinceEpoch}";
-    myUserName = "Yaar ${DateTime.now().second}";
+    myUserName = "Yaar";
   }
 
   @override
@@ -193,15 +194,13 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Stack(children: [
-        // 1. Background - PURA dikhega, koi parda nahi
         if (roomBGFile != null) Positioned.fill(child: Image.file(roomBGFile!, fit: BoxFit.cover))
         else Positioned.fill(child: Container(decoration: BoxDecoration(gradient: LinearGradient(colors: bgs[bgIndex], begin: Alignment.topCenter, end: Alignment.bottomCenter)))),
-        // 2. Zego Seat - transparent, taaki background peeche se dikhe
+        // Seat - Zego khud DP upar + Naam neeche dikhayega, bas
         Positioned.fill(top: 90, bottom: 110, child: Container(color: Colors.transparent, child: ZegoUIKitPrebuiltLiveAudioRoom(
           appID: 1234567890, appSign: "YOUR_APP_SIGN", userID: myUserID, userName: myUserName, roomID: widget.roomID,
           config: ZegoUIKitPrebuiltLiveAudioRoomConfig(),
         ))),
-        // 3. Upar - DP + Naam + 3 Gole + Follow + Setting
         Positioned(top: 45, left: 12, right: 12, child: Row(children: [
           GestureDetector(onTap: openMembers, child: Container(padding: const EdgeInsets.all(2), decoration: const BoxDecoration(color: Color(0xFFFFD700), shape: BoxShape.circle), child: dpWidget(22, 22))),
           const SizedBox(width: 8),
@@ -214,7 +213,6 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
         ])),
         if (pkOn) Positioned(top: 95, left: 0, right: 0, child: Center(child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6), decoration: BoxDecoration(color: Colors.black.withOpacity(0.7), borderRadius: BorderRadius.circular(20)), child: Text("⚔️ PK ${pkSec ~/ 60}:${(pkSec % 60).toString().padLeft(2, '0')}", style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold, decoration: TextDecoration.none))))),
         if (bigEmoji != null) Center(child: AnimatedEmoji(bigEmoji!, size: 140)),
-        // 4. Neeche - khud ke room ka DP + Naam
         Positioned(left: 12, right: 12, bottom: 78, child: Row(children: [
           dpWidget(16, 14),
           const SizedBox(width: 8),
