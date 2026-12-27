@@ -25,6 +25,8 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
   bool isVideoRoom = false;
   bool isLocked = false;
   int coins = 100;
+  late String myUserID;
+  late String myUserName;
   List<String> blocked = [];
   List<String> members = ["Aman", "Rahul", "Simran", "Priya", "Vikash", "Neha"];
   List<String> admins = [];
@@ -37,6 +39,13 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
     [const Color(0xFF2B0B0B), const Color(0xFF6B1D1D), const Color(0xFFB86B1E)],
     [const Color(0xFF0B2B1A), const Color(0xFF1D6B3A), const Color(0xFF8FB81E)],
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    myUserID = "user_${DateTime.now().millisecondsSinceEpoch}";
+    myUserName = "Yaar ${DateTime.now().second}";
+  }
 
   @override
   void dispose() { pkTimer?.cancel(); super.dispose(); }
@@ -131,8 +140,10 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
           Positioned(top: -60, left: -40, child: Container(width: 200, height: 200, decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFFFFD700).withOpacity(0.18)))),
           Positioned(top: 80, right: -30, child: Container(width: 160, height: 160, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.purple.withOpacity(0.25)))),
           Positioned.fill(top: 90, bottom: 110, child: ZegoUIKitPrebuiltLiveAudioRoom(
-            appID: 1234567890, appSign: "YOUR_APP_SIGN", userID: "user_1", userName: "Yaar", roomID: widget.roomID,
-            config: ZegoUIKitPrebuiltLiveAudioRoomConfig(),
+            appID: 1234567890, appSign: "YOUR_APP_SIGN", userID: myUserID, userName: myUserName, roomID: widget.roomID,
+            config: ZegoUIKitPrebuiltLiveAudioRoomConfig()
+              ..seatConfig = (ZegoLiveAudioRoomSeatConfig()..takeSeatIndexWhenJoining = 1)
+              ..hostConfig = ZegoLiveAudioRoomHostConfig(),
           )),
           Positioned(top: 45, left: 12, right: 12, child: Row(children: [
             GestureDetector(onTap: openMembers, child: Container(padding: const EdgeInsets.all(2), decoration: BoxDecoration(color: const Color(0xFFFFD700), shape: BoxShape.circle, boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.4), blurRadius: 8, offset: const Offset(0, 3))]), child: CircleAvatar(radius: 22, backgroundColor: const Color(0xFF2A1650), child: Text(roomDP, style: const TextStyle(fontSize: 22, decoration: TextDecoration.none))))),
