@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'ai_shayari_page.dart';
 
 class AIPage extends StatefulWidget {
   const AIPage({super.key});
@@ -55,9 +56,33 @@ class _AIPageState extends State<AIPage> {
             Text("Yaro AI", style: TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold)),
           ],
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.auto_awesome, color: Color(0xFFFFD700)),
+            onPressed: () {
+              Navigator.push(context, MaterialPageRoute(builder: (c) => const AIShayariPage()));
+            },
+          ),
+        ],
       ),
       body: Column(
         children: [
+          GestureDetector(
+            onTap: () {
+              Navigator.push(context, MaterialPageRoute(builder: (c) => const AIShayariPage()));
+            },
+            child: Container(
+              margin: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(color: const Color(0xFFFFD700), borderRadius: BorderRadius.circular(14)),
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text("✨ AI Shayari Banao — Yahan Dabao", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                ],
+              ),
+            ),
+          ),
           Expanded(
             child: ListView.builder(
               padding: const EdgeInsets.all(14),
