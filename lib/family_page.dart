@@ -225,9 +225,8 @@ class FamilyDetailPage extends StatefulWidget {
 class _FamilyDetailPageState extends State<FamilyDetailPage> {
   late List<String> members;
   TextEditingController msgC = TextEditingController();
-  List<Map<String, String>> chats = [
-    {"name": "Yaar", "dp": "😎", "msg": "Hello Family 👋"},
-  ];
+  // Fake chat hata diya - ab khali hai, jo likhega wahi aayega
+  List<Map<String, String>> chats = [];
   List<String> online = [];
   String selectedTab = "chat";
 
@@ -235,43 +234,79 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
   void initState() {
     super.initState();
     members = List.from(widget.members);
+    // Online me sirf Real wale - jo Join karenge wahi aayenge
     online = List.from(members);
   }
 
-  void _addMemberDialog() {
+  void _openMembersList() {
     TextEditingController memC = TextEditingController();
-    showDialog(
+    showModalBottomSheet(
       context: context,
-      builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1A0B30),
-        title: const Text("Member Add Karo", style: TextStyle(color: Colors.white)),
-        content: TextField(
-          controller: memC,
-          style: const TextStyle(color: Colors.white),
-          decoration: InputDecoration(
-            hintText: "Member ka naam likho...",
-            hintStyle: const TextStyle(color: Colors.white38),
-            filled: true,
-            fillColor: Colors.white10,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF1A0B30),
+      builder: (c) => StatefulBuilder(
+        builder: (c, setM) => Padding(
+          padding: EdgeInsets.only(left: 16, right: 16, top: 16, bottom: MediaQuery.of(c).viewInsets.bottom + 16),
+          child: SizedBox(
+            height: 450,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text("Family Join List (${members.length})", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+                const SizedBox(height: 4),
+                const Text("Jisne Family Join ki hogi wo yahan aayega", style: TextStyle(color: Colors.white60, fontSize: 12)),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: members.isEmpty
+                      ? const Center(child: Text("Abhi koi Member nahi hai", style: TextStyle(color: Colors.white60)))
+                      : ListView.builder(
+                          itemCount: members.length,
+                          itemBuilder: (c, i) => ListTile(
+                            leading: CircleAvatar(backgroundColor: const Color(0xFFFFD700), child: Text(members[i][0].toUpperCase(), style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold))),
+                            title: Text(members[i], style: const TextStyle(color: Colors.white)),
+                            subtitle: const Text("Family Member", style: TextStyle(color: Colors.white60, fontSize: 12)),
+                          ),
+                        ),
+                ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: memC,
+                        style: const TextStyle(color: Colors.white),
+                        decoration: InputDecoration(
+                          hintText: "Join karne wale ka naam...",
+                          hintStyle: const TextStyle(color: Colors.white38),
+                          filled: true,
+                          fillColor: Colors.white10,
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    GestureDetector(
+                      onTap: () {
+                        if (memC.text.trim().isEmpty) return;
+                        setState(() {
+                          members.add(memC.text.trim());
+                          if (!online.contains(memC.text.trim())) online.add(memC.text.trim());
+                        });
+                        widget.onAddMember(memC.text.trim());
+                        setM(() {});
+                        memC.clear();
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: const BoxDecoration(color: Color(0xFFFFD700), shape: BoxShape.circle),
+                        child: const Icon(Icons.add, color: Colors.black),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text("Cancel", style: TextStyle(color: Colors.white60))),
-          ElevatedButton(
-            onPressed: () {
-              if (memC.text.trim().isEmpty) return;
-              setState(() {
-                members.add(memC.text.trim());
-                if (!online.contains(memC.text.trim())) online.add(memC.text.trim());
-              });
-              widget.onAddMember(memC.text.trim());
-              Navigator.pop(context);
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFD700)),
-            child: const Text("Add", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
-          ),
-        ],
       ),
     );
   }
@@ -425,130 +460,114 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
       backgroundColor: const Color(0xFF14082A),
       appBar: AppBar(
         backgroundColor: const Color(0xFF14082A),
-        title: Text(widget.name, style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold)),
+        // Upar - Kone pe Gol DP + Naam + Teer wala + Add
+        title: Row(
+          children: [
+            // Kone pe Gol DP - ispe click karenge to Join List khulegi
+            GestureDetector(
+              onTap: _openMembersList,
+              child: CircleAvatar(
+                radius: 18,
+                backgroundImage: widget.dp.isNotEmpty ? FileImage(File(widget.dp)) : null,
+                backgroundColor: Colors.white,
+                child: widget.dp.isEmpty ? const Icon(Icons.groups, size: 18, color: Colors.purple) : null,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(child: Text(widget.name, style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold, fontSize: 18))),
+          ],
+        ),
         actions: [
-          IconButton(onPressed: _addMemberDialog, icon: const Icon(Icons.person_add, color: Colors.white)),
+          // Teer wala - + Person - ispe click karenge to Join List khulegi
+          IconButton(onPressed: _openMembersList, icon: const Icon(Icons.person_add, color: Colors.white)),
         ],
       ),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
-                CircleAvatar(
-                  radius: 50,
-                  backgroundImage: widget.dp.isNotEmpty ? FileImage(File(widget.dp)) : null,
-                  backgroundColor: Colors.white,
-                  child: widget.dp.isEmpty ? const Icon(Icons.groups, size: 40, color: Colors.purple) : null,
-                ),
-                const SizedBox(height: 10),
-                Text(widget.name, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text("Members (${members.length})", style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
-                GestureDetector(
-                  onTap: _addMemberDialog,
-                  child: const Text("+ Add", style: TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold)),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            height: 110,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: members.length,
-              itemBuilder: (c, i) => Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: Column(
-                  children: [
-                    CircleAvatar(
-                      radius: 28,
-                      backgroundColor: const Color(0xFFFFD700),
-                      child: Text(members[i][0].toUpperCase(), style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 20)),
-                    ),
-                    const SizedBox(height: 4),
-                    SizedBox(width: 55, child: Text(members[i], textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11))),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+          // Upar ek Line me - Jo Online hoge unki DP - Fake hata diya
+          Container(
+            height: 52,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Colors.white12))),
             child: Row(
               children: [
-                const Text("🟢 Online", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                const SizedBox(width: 8),
-                Text("(${online.length})", style: const TextStyle(color: Colors.white60)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            height: 60,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: online.length,
-              itemBuilder: (c, i) => Stack(
-                children: [
-                  Container(
-                    margin: const EdgeInsets.only(right: 10),
-                    child: CircleAvatar(
-                      radius: 24,
-                      backgroundColor: const Color(0xFF2A1650),
-                      child: Text(online[i][0].toUpperCase(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                    ),
-                  ),
-                  Positioned(
-                    right: 8,
-                    bottom: 2,
-                    child: Container(width: 12, height: 12, decoration: BoxDecoration(color: Colors.green, shape: BoxShape.circle, border: Border.all(color: const Color(0xFF14082A), width: 2))),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const Divider(color: Colors.white12),
-          Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: chats.length,
-              itemBuilder: (c, i) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    CircleAvatar(radius: 16, backgroundColor: const Color(0xFFFFD700), child: Text(chats[i]["dp"]!, style: const TextStyle(fontSize: 12, decoration: TextDecoration.none))),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(14)),
-                        child: Text.rich(
-                          TextSpan(
+                const Text("🟢", style: TextStyle(fontSize: 14, decoration: TextDecoration.none)),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: online.isEmpty
+                      ? const Text("Koi Online nahi hai", style: TextStyle(color: Colors.white60, fontSize: 12))
+                      : ListView.builder(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: online.length,
+                          itemBuilder: (c, i) => Stack(
                             children: [
-                              TextSpan(text: "${chats[i]["name"]}: ", style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold, fontSize: 13)),
-                              TextSpan(text: chats[i]["msg"]!, style: const TextStyle(color: Colors.white, fontSize: 13)),
+                              Container(
+                                margin: const EdgeInsets.only(right: 8),
+                                child: CircleAvatar(
+                                  radius: 18,
+                                  backgroundColor: const Color(0xFF2A1650),
+                                  child: Text(online[i][0].toUpperCase(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+                                ),
+                              ),
+                              Positioned(
+                                right: 6,
+                                bottom: 0,
+                                child: Container(width: 10, height: 10, decoration: BoxDecoration(color: Colors.green, shape: BoxShape.circle, border: Border.all(color: const Color(0xFF14082A), width: 2))),
+                              ),
                             ],
                           ),
                         ),
+                ),
+                GestureDetector(
+                  onTap: _openMembersList,
+                  child: const Text("Members", style: TextStyle(color: Color(0xFFFFD700), fontSize: 12, fontWeight: FontWeight.bold)),
+                ),
+              ],
+            ),
+          ),
+          // Pura Field - Chat ke liye
+          Expanded(
+            child: chats.isEmpty
+                ? const Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text("💬", style: TextStyle(fontSize: 40, decoration: TextDecoration.none)),
+                        SizedBox(height: 8),
+                        Text("Abhi koi Chat nahi hai", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                        SizedBox(height: 4),
+                        Text("Neeche se Chat karo - Family Members Chat karenge", style: TextStyle(color: Colors.white60, fontSize: 12)),
+                      ],
+                    ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.all(14),
+                    itemCount: chats.length,
+                    itemBuilder: (c, i) => Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          CircleAvatar(radius: 16, backgroundColor: const Color(0xFFFFD700), child: Text(chats[i]["dp"]!, style: const TextStyle(fontSize: 12, decoration: TextDecoration.none))),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(14)),
+                              child: Text.rich(
+                                TextSpan(
+                                  children: [
+                                    TextSpan(text: "${chats[i]["name"]}: ", style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold, fontSize: 13)),
+                                    TextSpan(text: chats[i]["msg"]!, style: const TextStyle(color: Colors.white, fontSize: 13)),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
-              ),
-            ),
+                  ),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
