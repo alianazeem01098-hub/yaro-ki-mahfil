@@ -23,6 +23,11 @@ jobs:
       - run: |
           python3 -c "
           import pathlib
+          m = pathlib.Path('android/app/src/main/AndroidManifest.xml')
+          t = m.read_text()
+          if 'RECORD_AUDIO' not in t:
+              t = t.replace('<application', '<uses-permission android:name=\"android.permission.RECORD_AUDIO\" />\n    <uses-permission android:name=\"android.permission.MODIFY_AUDIO_SETTINGS\" />\n    <application')
+              m.write_text(t)
           for fname in ['android/settings.gradle', 'android/settings.gradle.kts']:
               p = pathlib.Path(fname)
               if p.exists():
