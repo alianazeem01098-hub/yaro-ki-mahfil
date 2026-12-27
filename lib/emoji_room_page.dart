@@ -141,9 +141,7 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
           Positioned(top: 80, right: -30, child: Container(width: 160, height: 160, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.purple.withOpacity(0.25)))),
           Positioned.fill(top: 90, bottom: 110, child: ZegoUIKitPrebuiltLiveAudioRoom(
             appID: 1234567890, appSign: "YOUR_APP_SIGN", userID: myUserID, userName: myUserName, roomID: widget.roomID,
-            config: ZegoUIKitPrebuiltLiveAudioRoomConfig()
-              ..seatConfig = (ZegoLiveAudioRoomSeatConfig()..takeSeatIndexWhenJoining = 1)
-              ..hostConfig = ZegoLiveAudioRoomHostConfig(),
+            config: ZegoUIKitPrebuiltLiveAudioRoomConfig(),
           )),
           Positioned(top: 45, left: 12, right: 12, child: Row(children: [
             GestureDetector(onTap: openMembers, child: Container(padding: const EdgeInsets.all(2), decoration: BoxDecoration(color: const Color(0xFFFFD700), shape: BoxShape.circle, boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.4), blurRadius: 8, offset: const Offset(0, 3))]), child: CircleAvatar(radius: 22, backgroundColor: const Color(0xFF2A1650), child: Text(roomDP, style: const TextStyle(fontSize: 22, decoration: TextDecoration.none))))),
