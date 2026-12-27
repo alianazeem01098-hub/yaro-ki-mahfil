@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:zego_uikit_prebuilt_live_audio_room/zego_uikit_prebuilt_live_audio_room.dart';
+import 'emoji_room_page.dart';
 
 class LivePage extends StatefulWidget {
   const LivePage({super.key});
@@ -35,14 +35,7 @@ class _LivePageState extends State<LivePage> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => ZegoUIKitPrebuiltLiveAudioRoom(
-          appID: 542867046,
-          appSign: "030e8cf7dbc674f8377c943f3c43a20b29aff8a02a4a0aba7d9a6bb3c60654c1",
-          userID: "user_${DateTime.now().millisecondsSinceEpoch}",
-          userName: "Yaar",
-          roomID: roomID,
-          config: ZegoUIKitPrebuiltLiveAudioRoomConfig(),
-        ),
+        builder: (context) => EmojiRoomPage(roomID: roomID),
       ),
     ).then((_) => _load());
   }
@@ -73,19 +66,19 @@ class _LivePageState extends State<LivePage> {
           const Text("Abhi Live Hai", style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
           const SizedBox(height: 10),
           ...lives.map((l) => GestureDetector(
-                onTap: () => joinZego(l["name"]!),
-                child: Container(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: const Color(0xFF2A1650), borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.white24)),
-                  child: Row(children: [
-                    Stack(children: [const CircleAvatar(radius: 26, backgroundColor: Color(0xFFFFD700), child: Icon(Icons.mic, color: Colors.black)), Positioned(right: 0, bottom: 0, child: Container(width: 12, height: 12, decoration: const BoxDecoration(color: Colors.red, shape: BoxShape.circle)))]),
-                    const SizedBox(width: 12),
-                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(l["name"]!, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), Text("Host: ${l["host"]} • ${l["viewers"]} dekh rahe hai", style: const TextStyle(color: Colors.white70, fontSize: 12))])),
-                    Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), decoration: BoxDecoration(color: const Color(0xFFFFD700), borderRadius: BorderRadius.circular(20)), child: const Text("JOIN", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold))),
-                  ]),
-                ),
-              )),
+            onTap: () => joinZego(l["name"]!),
+            child: Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(color: const Color(0xFF2A1650), borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.white24)),
+              child: Row(children: [
+                Stack(children: [const CircleAvatar(radius: 26, backgroundColor: Color(0xFFFFD700), child: Icon(Icons.mic, color: Colors.black)), Positioned(right: 0, bottom: 0, child: Container(width: 12, height: 12, decoration: const BoxDecoration(color: Colors.red, shape: BoxShape.circle)))]),
+                const SizedBox(width: 12),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(l["name"]!, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), Text("Host: ${l["host"]} • ${l["viewers"]} dekh rahe hai", style: const TextStyle(color: Colors.white70, fontSize: 12))])),
+                Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), decoration: BoxDecoration(color: const Color(0xFFFFD700), borderRadius: BorderRadius.circular(20)), child: const Text("JOIN", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold))),
+              ]),
+            ),
+          )),
         ],
       ),
     );
