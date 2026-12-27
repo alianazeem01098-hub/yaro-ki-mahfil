@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'ai_shayari_page.dart';
+import 'ai_guard.dart';
 
 class AIPage extends StatefulWidget {
   const AIPage({super.key});
@@ -36,6 +37,17 @@ class _AIPageState extends State<AIPage> {
   void send() {
     if (msgC.text.trim().isEmpty) return;
     String q = msgC.text.trim();
+
+    // GUARD WALI AI - YAHAN JUDI HAI
+    if (AIGuard.isBad(q)) {
+      setState(() {
+        chats.add({"who": "me", "msg": AIGuard.clean(q)});
+        chats.add({"who": "ai", "msg": AIGuard.warning()});
+      });
+      msgC.clear();
+      return;
+    }
+
     setState(() {
       chats.add({"who": "me", "msg": q});
       chats.add({"who": "ai", "msg": getReply(q)});
