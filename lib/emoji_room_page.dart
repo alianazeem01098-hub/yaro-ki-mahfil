@@ -43,6 +43,12 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
     {"name": "Priya", "dp": "🌹", "coins": 450},
     {"name": "Vikash", "dp": "👑", "coins": 300},
   ];
+  // IB Messages - jiski ID se msg aayega, uski DP + Naam aayega
+  List<Map<String, String>> ibMsgs = [
+    {"name": "Aman", "dp": "🅰️", "msg": "Hello dosto! 👋"},
+    {"name": "Simran", "dp": "💖", "msg": "Hi, kaise ho sab?"},
+    {"name": "Rahul", "dp": "🔥", "msg": "Room mast lag raha hai 🔥"},
+  ];
   List<List<Color>> bgs = [
     [const Color(0xFF1A0B30), const Color(0xFF4A1D6B), const Color(0xFF8B2E8F)],
     [const Color(0xFF0B1A30), const Color(0xFF123A6B), const Color(0xFF1E7A8F)],
@@ -53,7 +59,6 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
   @override
   void initState() {
     super.initState();
-    // Seat pe Naam ke liye - chota saaf naam, lambi ID nahi
     myUserID = "user_${DateTime.now().millisecondsSinceEpoch}";
     myUserName = "Yaar";
   }
@@ -83,6 +88,43 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
         setState(() { bigEmoji = e; });
         Future.delayed(const Duration(seconds: 2), () { if (mounted) setState(() { bigEmoji = null; }); });
       }));
+  }
+
+  // IB - Inbox / Chat
+  void openIB() {
+    TextEditingController msgC = TextEditingController();
+    showModalBottomSheet(context: context, isScrollControlled: true, backgroundColor: const Color(0xFF1A0B30),
+      builder: (c) => StatefulBuilder(builder: (c, setM) => Padding(padding: EdgeInsets.only(left: 12, right: 12, top: 14, bottom: MediaQuery.of(c).viewInsets.bottom + 12),
+        child: SizedBox(height: MediaQuery.of(c).size.height * 0.6, child: Column(children: [
+          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            const Text("💬 IB - Messages", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+            Text("${ibMsgs.length} msgs", style: const TextStyle(color: Colors.white60, fontSize: 12)),
+          ]),
+          const SizedBox(height: 12),
+          Expanded(child: ListView.builder(itemCount: ibMsgs.length, itemBuilder: (c, i) {
+            var m = ibMsgs[i];
+            bool isMe = m["name"] == myUserName;
+            return Padding(padding: const EdgeInsets.only(bottom: 10), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              CircleAvatar(radius: 17, backgroundColor: const Color(0xFFFFD700), child: Text(m["dp"]!, style: const TextStyle(fontSize: 14, decoration: TextDecoration.none))),
+              const SizedBox(width: 8),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(m["name"]!, style: TextStyle(color: isMe ? const Color(0xFFFFD700) : Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+                const SizedBox(height: 2),
+                Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), decoration: BoxDecoration(color: isMe ? const Color(0xFFFFD700) : Colors.white10, borderRadius: BorderRadius.circular(14)), child: Text(m["msg"]!, style: TextStyle(color: isMe ? Colors.black : Colors.white, fontSize: 13))),
+              ])),
+            ]));
+          })),
+          Row(children: [
+            Expanded(child: TextField(controller: msgC, style: const TextStyle(color: Colors.white), decoration: InputDecoration(hintText: "Msg likho...", hintStyle: const TextStyle(color: Colors.white38), filled: true, fillColor: Colors.white10, border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none), contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10)))),
+            const SizedBox(width: 8),
+            GestureDetector(onTap: () {
+              if (msgC.text.trim().isEmpty) return;
+              setState(() { ibMsgs.add({"name": myUserName, "dp": "😎", "msg": msgC.text.trim()}); });
+              setM(() {});
+              msgC.clear();
+            }, child: Container(padding: const EdgeInsets.all(11), decoration: const BoxDecoration(color: Color(0xFFFFD700), shape: BoxShape.circle), child: const Icon(Icons.send, size: 18, color: Colors.black))),
+          ]),
+        ])))));
   }
 
   void openMembers() {
@@ -196,7 +238,6 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
       body: Stack(children: [
         if (roomBGFile != null) Positioned.fill(child: Image.file(roomBGFile!, fit: BoxFit.cover))
         else Positioned.fill(child: Container(decoration: BoxDecoration(gradient: LinearGradient(colors: bgs[bgIndex], begin: Alignment.topCenter, end: Alignment.bottomCenter)))),
-        // Seat - Zego khud DP upar + Naam neeche dikhayega, bas
         Positioned.fill(top: 90, bottom: 110, child: Container(color: Colors.transparent, child: ZegoUIKitPrebuiltLiveAudioRoom(
           appID: 1234567890, appSign: "YOUR_APP_SIGN", userID: myUserID, userName: myUserName, roomID: widget.roomID,
           config: ZegoUIKitPrebuiltLiveAudioRoomConfig(),
@@ -223,6 +264,7 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
           btn("😀", "Emoji", openEmoji),
           btn("🎁", "Gift", openGift),
           btn("⚔️", "PK", openPK, active: pkOn),
+          btn("💬", "IB", openIB),
           btn(micOn ? "🎤" : "🔇", micOn ? "Mic On" : "Mic Off", () { setState(() { micOn = !micOn; }); }, active: micOn),
           btn(isVideoRoom ? "📹" : "🎥", "Video", () { setState(() { isVideoRoom = !isVideoRoom; }); }),
         ])),
