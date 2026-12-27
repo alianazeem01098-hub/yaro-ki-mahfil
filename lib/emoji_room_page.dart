@@ -135,19 +135,17 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
           const SizedBox(height: 6),
           TextField(controller: nameC, style: const TextStyle(color: Colors.white), decoration: InputDecoration(hintText: "Naam likho", hintStyle: const TextStyle(color: Colors.white38), filled: true, fillColor: Colors.white10, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none))),
           const SizedBox(height: 14),
-          // DP - Gallery se
           Row(children: [
             dpWidget(26, 20),
             const SizedBox(width: 12),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text("Room DP - Gallery se", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), const Text("Apni photo lagao", style: TextStyle(color: Colors.white60, fontSize: 11))])),
+            const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text("Room DP - Gallery se", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), Text("Apni photo lagao", style: TextStyle(color: Colors.white60, fontSize: 11))])),
             ElevatedButton(onPressed: () async { await pickDP(); setM(() {}); }, style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFD700)), child: const Text("Gallery", style: TextStyle(color: Colors.black, fontSize: 12, fontWeight: FontWeight.bold))),
           ]),
           const SizedBox(height: 14),
-          // Background - Gallery se
           Row(children: [
             Container(width: 52, height: 52, decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: Colors.white10, image: roomBGFile != null ? DecorationImage(image: FileImage(roomBGFile!), fit: BoxFit.cover) : null), child: roomBGFile == null ? const Icon(Icons.image, color: Colors.white54) : null),
             const SizedBox(width: 12),
-            const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text("Room Background - Gallery se", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), Text("Apni photo lagao", style: TextStyle(color: Colors.white60, fontSize: 11))])),
+            const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text("Room Background - Gallery se", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), Text("Apni photo lagao - pura dikhega", style: TextStyle(color: Colors.white60, fontSize: 11))])),
             ElevatedButton(onPressed: () async { await pickBG(); setM(() {}); }, style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFD700)), child: const Text("Gallery", style: TextStyle(color: Colors.black, fontSize: 12, fontWeight: FontWeight.bold))),
           ]),
           const SizedBox(height: 12),
@@ -193,16 +191,17 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: Stack(children: [
-        // Background - Gallery photo ya Color
+        // 1. Background - PURA dikhega, koi parda nahi
         if (roomBGFile != null) Positioned.fill(child: Image.file(roomBGFile!, fit: BoxFit.cover))
         else Positioned.fill(child: Container(decoration: BoxDecoration(gradient: LinearGradient(colors: bgs[bgIndex], begin: Alignment.topCenter, end: Alignment.bottomCenter)))),
-        if (roomBGFile != null) Positioned.fill(child: Container(color: Colors.black.withOpacity(0.35))),
-        Positioned(top: -60, left: -40, child: Container(width: 200, height: 200, decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFFFFD700).withOpacity(0.18)))),
-        Positioned.fill(top: 90, bottom: 110, child: ZegoUIKitPrebuiltLiveAudioRoom(
+        // 2. Zego Seat - transparent, taaki background peeche se dikhe
+        Positioned.fill(top: 90, bottom: 110, child: Container(color: Colors.transparent, child: ZegoUIKitPrebuiltLiveAudioRoom(
           appID: 1234567890, appSign: "YOUR_APP_SIGN", userID: myUserID, userName: myUserName, roomID: widget.roomID,
           config: ZegoUIKitPrebuiltLiveAudioRoomConfig(),
-        )),
+        ))),
+        // 3. Upar - DP + Naam + 3 Gole + Follow + Setting
         Positioned(top: 45, left: 12, right: 12, child: Row(children: [
           GestureDetector(onTap: openMembers, child: Container(padding: const EdgeInsets.all(2), decoration: const BoxDecoration(color: Color(0xFFFFD700), shape: BoxShape.circle), child: dpWidget(22, 22))),
           const SizedBox(width: 8),
@@ -215,6 +214,13 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
         ])),
         if (pkOn) Positioned(top: 95, left: 0, right: 0, child: Center(child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6), decoration: BoxDecoration(color: Colors.black.withOpacity(0.7), borderRadius: BorderRadius.circular(20)), child: Text("⚔️ PK ${pkSec ~/ 60}:${(pkSec % 60).toString().padLeft(2, '0')}", style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold, decoration: TextDecoration.none))))),
         if (bigEmoji != null) Center(child: AnimatedEmoji(bigEmoji!, size: 140)),
+        // 4. Neeche - khud ke room ka DP + Naam
+        Positioned(left: 12, right: 12, bottom: 78, child: Row(children: [
+          dpWidget(16, 14),
+          const SizedBox(width: 8),
+          Expanded(child: Text(roomName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13, decoration: TextDecoration.none, shadows: [Shadow(color: Colors.black, blurRadius: 6)]))),
+          const Text("❤️ 128", style: TextStyle(color: Colors.white, fontSize: 12, decoration: TextDecoration.none)),
+        ])),
         Positioned(left: 12, right: 12, bottom: 18, child: Row(children: [
           btn("😀", "Emoji", openEmoji),
           btn("🎁", "Gift", openGift),
