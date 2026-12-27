@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:animated_emoji/animated_emoji.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:zego_uikit_prebuilt_live_audio_room/zego_uikit_prebuilt_live_audio_room.dart';
 import 'emoji_box.dart';
 
@@ -13,15 +15,17 @@ class EmojiRoomPage extends StatefulWidget {
 
 class _EmojiRoomPageState extends State<EmojiRoomPage> {
   AnimatedEmojiData? bigEmoji;
-  String roomDP = "🎤";
+  String roomDP = "💎";
   String roomName = "Yaro Ki Mahfil";
+  File? roomDPFile;
+  File? roomBGFile;
   bool isFollowed = false;
   int followers = 128;
   bool micOn = true;
   bool pkOn = false;
   int pkSec = 0;
   Timer? pkTimer;
-  int bgIndex = 0;
+  int bgIndex = 3;
   bool isVideoRoom = false;
   bool isLocked = false;
   int coins = 100;
@@ -32,7 +36,13 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
   List<String> admins = [];
   List<String> giftE = ["🌹", "💎", "👑", "🚗", "🏰", "🎁"];
   List<int> giftP = [5, 10, 20, 50, 100, 500];
-
+  List<Map<String, dynamic>> topGifters = [
+    {"name": "Aman", "dp": "🅰️", "coins": 1250},
+    {"name": "Simran", "dp": "💖", "coins": 980},
+    {"name": "Rahul", "dp": "🔥", "coins": 720},
+    {"name": "Priya", "dp": "🌹", "coins": 450},
+    {"name": "Vikash", "dp": "👑", "coins": 300},
+  ];
   List<List<Color>> bgs = [
     [const Color(0xFF1A0B30), const Color(0xFF4A1D6B), const Color(0xFF8B2E8F)],
     [const Color(0xFF0B1A30), const Color(0xFF123A6B), const Color(0xFF1E7A8F)],
@@ -49,6 +59,21 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
 
   @override
   void dispose() { pkTimer?.cancel(); super.dispose(); }
+
+  Future<void> pickDP() async {
+    final XFile? f = await ImagePicker().pickImage(source: ImageSource.gallery);
+    if (f != null) setState(() { roomDPFile = File(f.path); });
+  }
+
+  Future<void> pickBG() async {
+    final XFile? f = await ImagePicker().pickImage(source: ImageSource.gallery);
+    if (f != null) setState(() { roomBGFile = File(f.path); });
+  }
+
+  Widget dpWidget(double r, double fs) {
+    if (roomDPFile != null) return CircleAvatar(radius: r, backgroundImage: FileImage(roomDPFile!));
+    return CircleAvatar(radius: r, backgroundColor: const Color(0xFF2A1650), child: Text(roomDP, style: TextStyle(fontSize: fs, decoration: TextDecoration.none)));
+  }
 
   void openEmoji() {
     showModalBottomSheet(context: context, backgroundColor: const Color(0xFF1A0B30),
@@ -77,6 +102,28 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
         ]))));
   }
 
+  void openGiftList() {
+    var sorted = List<Map<String, dynamic>>.from(topGifters)..sort((a, b) => (b["coins"] as int).compareTo(a["coins"] as int));
+    showModalBottomSheet(context: context, backgroundColor: const Color(0xFF1A0B30),
+      builder: (c) => Padding(padding: const EdgeInsets.all(16),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text("🏆 Top Gifting List", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+          const SizedBox(height: 12),
+          for (int i = 0; i < sorted.length; i++) Container(
+            margin: const EdgeInsets.only(bottom: 8), padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(color: i == 0 ? const Color(0xFFFFD700).withOpacity(0.15) : Colors.white10, borderRadius: BorderRadius.circular(14)),
+            child: Row(children: [
+              Container(width: 26, height: 26, decoration: BoxDecoration(color: i == 0 ? const Color(0xFFFFD700) : Colors.white24, shape: BoxShape.circle), child: Center(child: Text("${i + 1}", style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 12)))),
+              const SizedBox(width: 10),
+              CircleAvatar(radius: 18, backgroundColor: const Color(0xFF2A1650), child: Text(sorted[i]["dp"], style: const TextStyle(fontSize: 16, decoration: TextDecoration.none))),
+              const SizedBox(width: 10),
+              Expanded(child: Text(sorted[i]["name"], style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
+              Text("🪙 ${sorted[i]["coins"]}", style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold)),
+            ]),
+          ),
+        ])));
+  }
+
   void openSettings() {
     TextEditingController nameC = TextEditingController(text: roomName);
     showModalBottomSheet(context: context, isScrollControlled: true, backgroundColor: const Color(0xFF1A0B30),
@@ -88,13 +135,25 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
           const SizedBox(height: 6),
           TextField(controller: nameC, style: const TextStyle(color: Colors.white), decoration: InputDecoration(hintText: "Naam likho", hintStyle: const TextStyle(color: Colors.white38), filled: true, fillColor: Colors.white10, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none))),
           const SizedBox(height: 14),
-          const Text("Room DP", style: TextStyle(color: Colors.white70, fontSize: 12)),
-          const SizedBox(height: 8),
-          Row(children: [for (var d in ["🎤", "🔥", "👑", "🌹", "⭐", "💎", "🦁", "🎧"]) GestureDetector(onTap: () { setState(() { roomDP = d; }); setM(() {}); }, child: Container(margin: const EdgeInsets.only(right: 8), padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: roomDP == d ? const Color(0xFFFFD700) : Colors.white10, shape: BoxShape.circle), child: Text(d, style: const TextStyle(fontSize: 20, decoration: TextDecoration.none))))]),
+          // DP - Gallery se
+          Row(children: [
+            dpWidget(26, 20),
+            const SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text("Room DP - Gallery se", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), const Text("Apni photo lagao", style: TextStyle(color: Colors.white60, fontSize: 11))])),
+            ElevatedButton(onPressed: () async { await pickDP(); setM(() {}); }, style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFD700)), child: const Text("Gallery", style: TextStyle(color: Colors.black, fontSize: 12, fontWeight: FontWeight.bold))),
+          ]),
           const SizedBox(height: 14),
-          const Text("Room Background - 3D Premium", style: TextStyle(color: Colors.white70, fontSize: 12)),
+          // Background - Gallery se
+          Row(children: [
+            Container(width: 52, height: 52, decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: Colors.white10, image: roomBGFile != null ? DecorationImage(image: FileImage(roomBGFile!), fit: BoxFit.cover) : null), child: roomBGFile == null ? const Icon(Icons.image, color: Colors.white54) : null),
+            const SizedBox(width: 12),
+            const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text("Room Background - Gallery se", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), Text("Apni photo lagao", style: TextStyle(color: Colors.white60, fontSize: 11))])),
+            ElevatedButton(onPressed: () async { await pickBG(); setM(() {}); }, style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFD700)), child: const Text("Gallery", style: TextStyle(color: Colors.black, fontSize: 12, fontWeight: FontWeight.bold))),
+          ]),
+          const SizedBox(height: 12),
+          const Text("Ya Color Background", style: TextStyle(color: Colors.white70, fontSize: 12)),
           const SizedBox(height: 8),
-          Row(children: [for (int i = 0; i < bgs.length; i++) GestureDetector(onTap: () { setState(() { bgIndex = i; }); setM(() {}); }, child: Container(margin: const EdgeInsets.only(right: 8), width: 52, height: 52, decoration: BoxDecoration(gradient: LinearGradient(colors: bgs[i], begin: Alignment.topLeft, end: Alignment.bottomRight), borderRadius: BorderRadius.circular(14), border: Border.all(color: bgIndex == i ? const Color(0xFFFFD700) : Colors.transparent, width: 3))))]),
+          Row(children: [for (int i = 0; i < bgs.length; i++) GestureDetector(onTap: () { setState(() { bgIndex = i; roomBGFile = null; }); setM(() {}); }, child: Container(margin: const EdgeInsets.only(right: 8), width: 52, height: 52, decoration: BoxDecoration(gradient: LinearGradient(colors: bgs[i], begin: Alignment.topLeft, end: Alignment.bottomRight), borderRadius: BorderRadius.circular(14), border: Border.all(color: bgIndex == i && roomBGFile == null ? const Color(0xFFFFD700) : Colors.transparent, width: 3))))]),
           const SizedBox(height: 14),
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [const Text("Video Room", style: TextStyle(color: Colors.white)), Switch(value: isVideoRoom, activeColor: const Color(0xFFFFD700), onChanged: (v) { setState(() { isVideoRoom = v; }); setM(() {}); })]),
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [const Text("Room Locked", style: TextStyle(color: Colors.white)), Switch(value: isLocked, activeColor: const Color(0xFFFFD700), onChanged: (v) { setState(() { isLocked = v; }); setM(() {}); })]),
@@ -110,7 +169,7 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
     showModalBottomSheet(context: context, backgroundColor: const Color(0xFF1A0B30),
       builder: (c) => SizedBox(height: 300, child: Column(children: [
         Padding(padding: const EdgeInsets.all(12), child: Text("Coins 🪙 $coins", style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold))),
-        Expanded(child: GridView.builder(padding: const EdgeInsets.all(12), gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 10, crossAxisSpacing: 10), itemCount: giftE.length, itemBuilder: (c, i) => GestureDetector(onTap: () { if (coins >= giftP[i]) setState(() { coins -= giftP[i]; }); Navigator.pop(context); }, child: Container(decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(14)), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text(giftE[i], style: const TextStyle(fontSize: 30, decoration: TextDecoration.none)), Text("${giftP[i]} 🪙", style: const TextStyle(color: Color(0xFFFFD700), fontSize: 11, fontWeight: FontWeight.bold, decoration: TextDecoration.none))]))))),
+        Expanded(child: GridView.builder(padding: const EdgeInsets.all(12), gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 10, crossAxisSpacing: 10), itemCount: giftE.length, itemBuilder: (c, i) => GestureDetector(onTap: () { if (coins >= giftP[i]) setState(() { coins -= giftP[i]; topGifters[0]["coins"] = (topGifters[0]["coins"] as int) + giftP[i]; }); Navigator.pop(context); }, child: Container(decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(14)), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text(giftE[i], style: const TextStyle(fontSize: 30, decoration: TextDecoration.none)), Text("${giftP[i]} 🪙", style: const TextStyle(color: Color(0xFFFFD700), fontSize: 11, fontWeight: FontWeight.bold, decoration: TextDecoration.none))]))))),
       ])));
   }
 
@@ -134,34 +193,36 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(gradient: LinearGradient(colors: bgs[bgIndex], begin: Alignment.topCenter, end: Alignment.bottomCenter)),
-        child: Stack(children: [
-          Positioned(top: -60, left: -40, child: Container(width: 200, height: 200, decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFFFFD700).withOpacity(0.18)))),
-          Positioned(top: 80, right: -30, child: Container(width: 160, height: 160, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.purple.withOpacity(0.25)))),
-          Positioned.fill(top: 90, bottom: 110, child: ZegoUIKitPrebuiltLiveAudioRoom(
-            appID: 1234567890, appSign: "YOUR_APP_SIGN", userID: myUserID, userName: myUserName, roomID: widget.roomID,
-            config: ZegoUIKitPrebuiltLiveAudioRoomConfig(),
-          )),
-          Positioned(top: 45, left: 12, right: 12, child: Row(children: [
-            GestureDetector(onTap: openMembers, child: Container(padding: const EdgeInsets.all(2), decoration: BoxDecoration(color: const Color(0xFFFFD700), shape: BoxShape.circle, boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.4), blurRadius: 8, offset: const Offset(0, 3))]), child: CircleAvatar(radius: 22, backgroundColor: const Color(0xFF2A1650), child: Text(roomDP, style: const TextStyle(fontSize: 22, decoration: TextDecoration.none))))),
-            const SizedBox(width: 8),
-            Expanded(child: Text(roomName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 17, decoration: TextDecoration.none, shadows: [Shadow(color: Colors.black, blurRadius: 6)]))),
-            GestureDetector(onTap: () { setState(() { isFollowed = !isFollowed; followers += isFollowed ? 1 : -1; }); }, child: Container(padding: const EdgeInsets.all(7), decoration: BoxDecoration(color: isFollowed ? Colors.white : const Color(0xFFFFD700), shape: BoxShape.circle), child: Icon(isFollowed ? Icons.check : Icons.add, size: 14, color: Colors.black))),
-            const SizedBox(width: 8),
-            GestureDetector(onTap: openSettings, child: Container(padding: const EdgeInsets.all(7), decoration: BoxDecoration(color: Colors.black.withOpacity(0.6), shape: BoxShape.circle), child: const Icon(Icons.settings, size: 16, color: Colors.white))),
-          ])),
-          if (pkOn) Positioned(top: 95, left: 0, right: 0, child: Center(child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6), decoration: BoxDecoration(color: Colors.black.withOpacity(0.7), borderRadius: BorderRadius.circular(20)), child: Text("⚔️ PK ${pkSec ~/ 60}:${(pkSec % 60).toString().padLeft(2, '0')}", style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold, decoration: TextDecoration.none))))),
-          if (bigEmoji != null) Center(child: AnimatedEmoji(bigEmoji!, size: 140)),
-          Positioned(left: 12, right: 12, bottom: 18, child: Row(children: [
-            btn("😀", "Emoji", openEmoji),
-            btn("🎁", "Gift", openGift),
-            btn("⚔️", "PK", openPK, active: pkOn),
-            btn(micOn ? "🎤" : "🔇", micOn ? "Mic On" : "Mic Off", () { setState(() { micOn = !micOn; }); }, active: micOn),
-            btn(isVideoRoom ? "📹" : "🎥", "Video", () { setState(() { isVideoRoom = !isVideoRoom; }); }),
-          ])),
-        ]),
-      ),
+      body: Stack(children: [
+        // Background - Gallery photo ya Color
+        if (roomBGFile != null) Positioned.fill(child: Image.file(roomBGFile!, fit: BoxFit.cover))
+        else Positioned.fill(child: Container(decoration: BoxDecoration(gradient: LinearGradient(colors: bgs[bgIndex], begin: Alignment.topCenter, end: Alignment.bottomCenter)))),
+        if (roomBGFile != null) Positioned.fill(child: Container(color: Colors.black.withOpacity(0.35))),
+        Positioned(top: -60, left: -40, child: Container(width: 200, height: 200, decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFFFFD700).withOpacity(0.18)))),
+        Positioned.fill(top: 90, bottom: 110, child: ZegoUIKitPrebuiltLiveAudioRoom(
+          appID: 1234567890, appSign: "YOUR_APP_SIGN", userID: myUserID, userName: myUserName, roomID: widget.roomID,
+          config: ZegoUIKitPrebuiltLiveAudioRoomConfig(),
+        )),
+        Positioned(top: 45, left: 12, right: 12, child: Row(children: [
+          GestureDetector(onTap: openMembers, child: Container(padding: const EdgeInsets.all(2), decoration: const BoxDecoration(color: Color(0xFFFFD700), shape: BoxShape.circle), child: dpWidget(22, 22))),
+          const SizedBox(width: 8),
+          Expanded(child: Text(roomName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 17, decoration: TextDecoration.none, shadows: [Shadow(color: Colors.black, blurRadius: 6)]))),
+          GestureDetector(onTap: openGiftList, child: Row(children: [for (int i = 0; i < 3; i++) Container(margin: EdgeInsets.only(left: i == 0 ? 0 : 2), padding: const EdgeInsets.all(1.5), decoration: BoxDecoration(color: i == 0 ? const Color(0xFFFFD700) : Colors.white, shape: BoxShape.circle), child: CircleAvatar(radius: 11, backgroundColor: const Color(0xFF2A1650), child: Text(topGifters[i]["dp"], style: const TextStyle(fontSize: 11, decoration: TextDecoration.none))))])),
+          const SizedBox(width: 6),
+          GestureDetector(onTap: () { setState(() { isFollowed = !isFollowed; followers += isFollowed ? 1 : -1; }); }, child: Container(padding: const EdgeInsets.all(7), decoration: BoxDecoration(color: isFollowed ? Colors.white : const Color(0xFFFFD700), shape: BoxShape.circle), child: Icon(isFollowed ? Icons.check : Icons.add, size: 14, color: Colors.black))),
+          const SizedBox(width: 6),
+          GestureDetector(onTap: openSettings, child: Container(padding: const EdgeInsets.all(7), decoration: BoxDecoration(color: Colors.black.withOpacity(0.6), shape: BoxShape.circle), child: const Icon(Icons.settings, size: 16, color: Colors.white))),
+        ])),
+        if (pkOn) Positioned(top: 95, left: 0, right: 0, child: Center(child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6), decoration: BoxDecoration(color: Colors.black.withOpacity(0.7), borderRadius: BorderRadius.circular(20)), child: Text("⚔️ PK ${pkSec ~/ 60}:${(pkSec % 60).toString().padLeft(2, '0')}", style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold, decoration: TextDecoration.none))))),
+        if (bigEmoji != null) Center(child: AnimatedEmoji(bigEmoji!, size: 140)),
+        Positioned(left: 12, right: 12, bottom: 18, child: Row(children: [
+          btn("😀", "Emoji", openEmoji),
+          btn("🎁", "Gift", openGift),
+          btn("⚔️", "PK", openPK, active: pkOn),
+          btn(micOn ? "🎤" : "🔇", micOn ? "Mic On" : "Mic Off", () { setState(() { micOn = !micOn; }); }, active: micOn),
+          btn(isVideoRoom ? "📹" : "🎥", "Video", () { setState(() { isVideoRoom = !isVideoRoom; }); }),
+        ])),
+      ]),
     );
   }
 }
