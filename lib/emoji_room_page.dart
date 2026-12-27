@@ -310,6 +310,26 @@ List<String> admins = ["Yaar"];
       );
     },
   );
+}void openGifter(String dp) {
+  showModalBottomSheet(
+    context: context,
+    backgroundColor: const Color(0xFF1A0B30),
+    builder: (ctx) => SizedBox(
+      height: 280,
+      child: Column(
+        children: [
+          const SizedBox(height: 16),
+          CircleAvatar(radius: 35, backgroundColor: const Color(0xFFFFD700), child: Text(dp, style: const TextStyle(fontSize: 30, color: Colors.black, fontWeight: FontWeight.bold, decoration: TextDecoration.none))),
+          const SizedBox(height: 10),
+          Text("User $dp - Profile", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+          const SizedBox(height: 8),
+          const Text("Total Gifting: 1250 🪙", style: TextStyle(color: Color(0xFFFFD700))),
+          const SizedBox(height: 8),
+          const Text("Gift List: 🌹 x5  •  👑 x1  •  ❤️ x10", style: TextStyle(color: Colors.white)),
+        ],
+      ),
+    ),
+  );
 }
 
   Widget btn(String icon, String label, VoidCallback onTap, {bool active = false}) {
