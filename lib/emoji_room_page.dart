@@ -204,9 +204,66 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Zego ka Nila Background band karne ke liye config - pehle se bana diya
+    final zegoConfig = ZegoUIKitPrebuiltLiveAudioRoomConfig()
+      ..backgroundColor = Colors.transparent
+      ..seat.backgroundColor = Colors.transparent
+      ..seat.seatBackgroundColor = Colors.transparent;
+
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Stack(children: [
-        if (roomBGFile != null) Positioned.fill(child: Image.file(roomBGFile!, fit: BoxFit.cover))
-        else Positioned.fill(child: Container(decoration: BoxDecoration(gradient: LinearGradient(colors: bgs[bgIndex], begin: Alignment.topCenter, end: Alignment.bottomCenter)))),
-        Positioned.fill(top: 90, bottom: 110, child: Container(color: Colors.transparent, child: ZegoUIKitPrebuiltLiveAudioRoom(app
+        // 1. Sabse neeche - Teri Gallery wali Background Photo - PURA dikhegi
+        if (roomBGFile != null)
+          Positioned.fill(child: Image.file(roomBGFile!, fit: BoxFit.cover))
+        else
+          Positioned.fill(child: Container(decoration: BoxDecoration(gradient: LinearGradient(colors: bgs[bgIndex], begin: Alignment.topCenter, end: Alignment.bottomCenter)))),
+
+        // 2. Beech me - Seat wali jagah - Yahan koi color / parda nahi hai
+        Positioned.fill(
+          top: 90, bottom: 110,
+          child: Container(
+            color: Colors.transparent,
+            child: ZegoUIKitPrebuiltLiveAudioRoom(
+              appID: 1234567890, appSign: "YOUR_APP_SIGN",
+              userID: myUserID, userName: myUserName, roomID: widget.roomID,
+              config: zegoConfig,
+            ),
+          ),
+        ),
+
+        // 3. Seat pe Emoji - Seat pe SET hoke kuch karti hui
+        if (seatEmoji != null) Positioned(
+          top: 105, left: 18,
+          child: TweenAnimationBuilder(
+            tween: Tween<double>(begin: 0, end: 1),
+            duration: const Duration(milliseconds: 500),
+            builder: (c, double v, child) => Transform.scale(
+              scale: 0.8 + 0.2 * v,
+              child: Transform.translate(
+                offset: Offset(0, -8 * v),
+                child: Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: Colors.black.withOpacity(0.45), shape: BoxShape.circle, border: Border.all(color: const Color(0xFFFFD700), width: 2)), child: Text(seatEmoji!, style: const TextStyle(fontSize: 52, decoration: TextDecoration.none))),
+              ),
+            ),
+          ),
+        ),
+
+        Positioned(top: 45, left: 12, right: 12, child: Row(children: [
+          GestureDetector(onTap: openMembers, child: Container(padding: const EdgeInsets.all(2), decoration: const BoxDecoration(color: Color(0xFFFFD700), shape: BoxShape.circle), child: dpWidget(22, 22))),
+          const SizedBox(width: 8),
+          Expanded(child: Text(roomName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 17, decoration: TextDecoration.none, shadows: [Shadow(color: Colors.black, blurRadius: 6)]))),
+          GestureDetector(onTap: openGiftList, child: Row(children: [for (int i = 0; i < 3; i++) Container(margin: EdgeInsets.only(left: i == 0 ? 0 : 2), padding: const EdgeInsets.all(1.5), decoration: BoxDecoration(color: i == 0 ? const Color(0xFFFFD700) : Colors.white, shape: BoxShape.circle), child: CircleAvatar(radius: 11, backgroundColor: const Color(0xFF2A1650), child: Text(topGifters[i]["dp"], style: const TextStyle(fontSize: 11, decoration: TextDecoration.none))))])),
+          const SizedBox(width: 6),
+          GestureDetector(onTap: () { setState(() { isFollowed = !isFollowed; }); }, child: Container(padding: const EdgeInsets.all(7), decoration: BoxDecoration(color: isFollowed ? Colors.white : const Color(0xFFFFD700), shape: BoxShape.circle), child: Icon(isFollowed ? Icons.check : Icons.add, size: 14, color: Colors.black))),
+          const SizedBox(width: 6),
+          GestureDetector(onTap: openSettings, child: Container(padding: const EdgeInsets.all(7), decoration: BoxDecoration(color: Colors.black.withOpacity(0.6), shape: BoxShape.circle), child: const Icon(Icons.settings, size: 16, color: Colors.white))),
+        ])),
+
+        if (pkOn) Positioned(top: 95, left: 0, right: 0, child: Center(child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6), decoration: BoxDecoration(color: Colors.black.withOpacity(0.7), borderRadius: BorderRadius.circular(20)), child: Text("⚔️ PK ${pkSec ~/ 60}:${(pkSec % 60).toString().padLeft(2, '0')}", style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold, decoration: TextDecoration.none))))),
+
+        Positioned(left: 12, right: 12, bottom: 78, child: Row(children: [dpWidget(16, 14), const SizedBox(width: 8), Expanded(child: Text(roomName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13, decoration: TextDecoration.none, shadows: [Shadow(color: Colors.black, blurRadius: 6)]))), const Text("❤️ 128", style: TextStyle(color: Colors.white, fontSize: 12, decoration: TextDecoration.none))])),
+        Positioned(left: 12, right: 12, bottom: 18, child: Row(children: [btn("😀", "Emoji", openEmoji), btn("🎁", "Gift", openGift), btn("⚔️", "PK", openPK, active: pkOn), btn("💬", "IB", openIB), btn(micOn ? "🎤" : "🔇", micOn ? "Mic On" : "Mic Off", () { setState(() { micOn = !micOn; }); }, active: micOn), btn(isVideoRoom ? "📹" : "🎥", "Video", () { setState(() { isVideoRoom = !isVideoRoom; }); })])),
+      ]),
+    );
+  }
+}
