@@ -7,6 +7,7 @@ import 'moments_page.dart';
 import 'profile_page.dart';
 import 'events_page.dart';
 import 'theme.dart';
+import 'ai_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,7 +36,7 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int index = 0;
-  final pages = const [HomePage(), LivePage(), FamilyPage(), MomentsPage(), EventsPage(), ProfilePage()];
+  final pages = const [HomePage(), LivePage(), FamilyPage(), MomentsPage(), EventsPage(), AIPage(), ProfilePage()];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -53,6 +54,7 @@ class _MainScreenState extends State<MainScreen> {
           BottomNavigationBarItem(icon: Icon(Icons.groups), label: "Family"),
           BottomNavigationBarItem(icon: Icon(Icons.photo), label: "Moments"),
           BottomNavigationBarItem(icon: Icon(Icons.casino), label: "Events"),
+          BottomNavigationBarItem(icon: Icon(Icons.smart_toy), label: "AI"),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: "Profile"),
         ],
       ),
