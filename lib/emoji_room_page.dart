@@ -264,7 +264,53 @@ List<String> admins = ["Yaar"];
         );
       },
     );
-  }
+  }void openRoomSettings() {
+  showModalBottomSheet(
+    context: context,
+    backgroundColor: const Color(0xFF1A0B30),
+    isScrollControlled: true,
+    builder: (ctx) {
+      return StatefulBuilder(
+        builder: (ctx, setM) {
+          return SizedBox(
+            height: 560,
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                const Text("Room Settings", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+                const SizedBox(height: 12),
+                const Text("Room DP Chuno", style: TextStyle(color: Colors.white)),
+                const SizedBox(height: 8),
+                Row(children: [
+                  for (var d in ["🎤","🔥","👑","🌹","🎸","🎧","💎","🦁"])
+                    GestureDetector(onTap: () { setState(() => roomDP = d); setM(() {}); }, child: Container(margin: const EdgeInsets.only(right: 8), padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: roomDP == d ? const Color(0xFFFFD700) : Colors.white10, shape: BoxShape.circle), child: Text(d, style: const TextStyle(fontSize: 22, decoration: TextDecoration.none)))),
+                ]),
+                const SizedBox(height: 14),
+                const Text("Seat Kitni Ho? 1 / 2 / 6 / 8", style: TextStyle(color: Colors.white)),
+                const SizedBox(height: 8),
+                Row(children: [
+                  for (var s in [1,2,6,8])
+                    GestureDetector(onTap: () { setState(() => seatCount = s); setM(() {}); }, child: Container(margin: const EdgeInsets.only(right: 8), padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), decoration: BoxDecoration(color: seatCount == s ? const Color(0xFFFFD700) : Colors.white10, borderRadius: BorderRadius.circular(20)), child: Text("$s Seat", style: TextStyle(color: seatCount == s ? Colors.black : Colors.white, fontWeight: FontWeight.bold, decoration: TextDecoration.none)))),
+                ]),
+                const SizedBox(height: 14),
+                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [const Text("Room Lock", style: TextStyle(color: Colors.white)), Switch(value: isLocked, activeColor: const Color(0xFFFFD700), onChanged: (v) { setState(() => isLocked = v); setM(() {}); })]),
+                if (isLocked) TextField(onChanged: (v) => lockPass = v, style: const TextStyle(color: Colors.white), decoration: InputDecoration(hintText: "Password likho - jaise 1234", hintStyle: const TextStyle(color: Colors.white54), filled: true, fillColor: Colors.white10, border: OutlineInputBorder(borderRadius: BorderRadius.circular(15)))),
+                const SizedBox(height: 14),
+                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [const Text("Video Room", style: TextStyle(color: Colors.white)), Switch(value: isVideo, activeColor: const Color(0xFFFFD700), onChanged: (v) { setState(() => isVideo = v); setM(() {}); })]),
+                const SizedBox(height: 8),
+                Text("Members (${members.length}) : ${members.join(", ")}", style: const TextStyle(color: Colors.white)),
+                const SizedBox(height: 8),
+                Text("Admin : ${admins.join(", ")}", style: const TextStyle(color: Colors.white)),
+                const SizedBox(height: 8),
+                Text("Block List : ${blocked.join(", ")}", style: const TextStyle(color: Colors.white)),
+              ],
+            ),
+          );
+        },
+      );
+    },
+  );
+}
 
   Widget btn(String icon, String label, VoidCallback onTap, {bool active = false}) {
     return Expanded(
