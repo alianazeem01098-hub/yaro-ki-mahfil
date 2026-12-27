@@ -12,7 +12,7 @@ dependencies:
   firebase_core: ^3.8.0
   zego_uikit_prebuilt_live_audio_room:
     ^3.16.3
-  animated_emoji: ^3.3.0
+  animated_emoji: ^3.2.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
