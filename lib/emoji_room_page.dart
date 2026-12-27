@@ -363,7 +363,31 @@ List<String> admins = ["Yaar"];
           roomID: widget.roomID,
           config: ZegoUIKitPrebuiltLiveAudioRoomConfig(),
         ),
-        if (pkOn)
+        if (pkOn)Positioned(
+  top: 105, left: 12, right: 12,
+  child: Row(
+    children: [
+      GestureDetector(
+        onTap: openRoomSettings,
+        child: Container(
+          padding: const EdgeInsets.all(3),
+          decoration: const BoxDecoration(color: Color(0xFFFFD700), shape: BoxShape.circle),
+          child: CircleAvatar(radius: 22, backgroundColor: const Color(0xFF2A1650), child: Text(roomDP, style: const TextStyle(fontSize: 24, decoration: TextDecoration.none))),
+        ),
+      ),
+      const SizedBox(width: 8),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text("Yaro Ki Mahfil", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, decoration: TextDecoration.none)),
+            Text("$followers Followers • $seatCount Seat • ${isLocked ? "Locked" : "Unlocked"}", style: const TextStyle(color: Colors.white70, fontSize: 11, decoration: TextDecoration.none)),
+          ],
+        ),
+      ),
+      GestureDetector(
+        onTap: () => setState(() { isFollowed = !isFollowed; followers += isFollowed ? 1 : -1; }),
+        child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7), decoration: BoxDecoration(color: isFollowed ? Colors.white : const Color(0xFFFFD700), borderRadius: BorderRadius.circular(20)), child: Text(isFollowed ? "Following" : "+ Follow", style: const TextStyle(color: Colors.black, fontWeight:
           Positioned(
             top: 60,
             left: 0,
