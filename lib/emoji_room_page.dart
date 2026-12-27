@@ -114,4 +114,3 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> with SingleTickerProvider
       ],
     );
   }
-}
