@@ -6,6 +6,7 @@ import 'family_page.dart';
 import 'moments_page.dart';
 import 'profile_page.dart';
 import 'events_page.dart';
+import 'theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,7 +21,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Yaro Ki Mahfil',
-      theme: ThemeData(primarySwatch: Colors.purple, scaffoldBackgroundColor: const Color(0xFF14082A)),
+      theme: AppTheme.darkTheme,
       home: const MainScreen(),
     );
   }
