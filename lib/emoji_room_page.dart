@@ -14,6 +14,7 @@ class EmojiRoomPage extends StatefulWidget {
 
 class _EmojiRoomPageState extends State<EmojiRoomPage> {
   String? seatEmoji;
+  int? seatEmojiIndex;
   String roomDP = "💎";
   String roomName = "Yaro Ki Mahfil";
   File? roomDPFile;
@@ -46,6 +47,9 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
     {"name": "Simran", "dp": "💖", "msg": "Hi, kaise ho sab?"},
     {"name": "Rahul", "dp": "🔥", "msg": "Room mast lag raha hai 🔥"},
   ];
+  // Apni Seat - 8 Seat, sab transparent, Background dikhega
+  // null = khali seat, warna uspe baitha hua banda
+  List<Map<String, String>?> seats = List.filled(8, null);
   List<List<Color>> bgs = [
     [const Color(0xFF1A0B30), const Color(0xFF4A1D6B), const Color(0xFF8B2E8F)],
     [const Color(0xFF0B1A30), const Color(0xFF123A6B), const Color(0xFF1E7A8F)],
@@ -78,12 +82,28 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
     return CircleAvatar(radius: r, backgroundColor: const Color(0xFF2A1650), child: Text(roomDP, style: TextStyle(fontSize: fs, decoration: TextDecoration.none)));
   }
 
+  // Seat pe baithna - tap karte hi ID Seat pe jayegi
+  void sitOnSeat(int index) {
+    setState(() {
+      // Agar pehle se kisi seat pe baitha hai to wahan se uthao
+      for (int i = 0; i < seats.length; i++) {
+        if (seats[i]?["name"] == myUserName) seats[i] = null;
+      }
+      // Is seat pe baitho - DP + Naam jayega
+      if (seats[index] == null) {
+        seats[index] = {"name": myUserName, "dp": "😎", "id": myUserID};
+      }
+    });
+  }
+
   void openEmoji() {
     showModalBottomSheet(context: context, backgroundColor: const Color(0xFF1A0B30),
       builder: (c) => EmojiBox(onPick: (e) {
         Navigator.pop(context);
-        setState(() { seatEmoji = e; });
-        Future.delayed(const Duration(seconds: 3), () { if (mounted) setState(() { seatEmoji = null; }); });
+        // Jis seat pe baitha hai, usi seat pe emoji dikhega
+        int mySeat = seats.indexWhere((s) => s?["name"] == myUserName);
+        setState(() { seatEmoji = e; seatEmojiIndex = mySeat == -1 ? 0 : mySeat; });
+        Future.delayed(const Duration(seconds: 3), () { if (mounted) setState(() { seatEmoji = null; seatEmojiIndex = null; }); });
       }));
   }
 
@@ -202,19 +222,65 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
     ])));
   }
 
+  // Apni Seat ka design - Transparent, Background dikhega
+  Widget seatBox(int index) {
+    var s = seats[index];
+    bool isEmpty = s == null;
+    return GestureDetector(
+      onTap: () => sitOnSeat(index),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 62, height: 62,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: isEmpty ? Colors.white.withOpacity(0.25) : Colors.transparent,
+                  border: Border.all(color: Colors.white.withOpacity(0.6), width: 1.5),
+                ),
+                child: Center(
+                  child: isEmpty
+                    ? const Text("🪑", style: TextStyle(fontSize: 26, decoration: TextDecoration.none))
+                    : CircleAvatar(radius: 28, backgroundColor: const Color(0xFFFFD700), child: Text(s["dp"]!, style: const TextStyle(fontSize: 26, decoration: TextDecoration.none))),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                isEmpty ? "" : s["name"]!,
+                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, decoration: TextDecoration.none, shadows: [Shadow(color: Colors.black, blurRadius: 6)]),
+              ),
+            ],
+          ),
+          // Seat pe Emoji - usi seat pe kuch karti hui
+          if (seatEmoji != null && seatEmojiIndex == index)
+            Positioned(
+              top: -10, right: -5,
+              child: Container(padding: const EdgeInsets.all(4), decoration: BoxDecoration(color: Colors.black.withOpacity(0.45), shape: BoxShape.circle, border: Border.all(color: const Color(0xFFFFD700), width: 1.5)), child: Text(seatEmoji!, style: const TextStyle(fontSize: 28, decoration: TextDecoration.none))),
+            ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Stack(children: [
+        // 1. Sabse neeche - Background Photo - PURA dikhegi, koi parda nahi
         if (roomBGFile != null)
           Positioned.fill(child: Image.file(roomBGFile!, fit: BoxFit.cover))
         else
           Positioned.fill(child: Container(decoration: BoxDecoration(gradient: LinearGradient(colors: bgs[bgIndex], begin: Alignment.topCenter, end: Alignment.bottomCenter)))),
-        Positioned.fill(
-          top: 90, bottom: 110,
-          child: Container(
-            color: Colors.transparent,
+
+        // 2. Zego ka Audio - chhupa diya, sirf awaaz ke liye, iski Seat nahi dikhegi
+        Positioned(
+          width: 1, height: 1, top: 0, left: 0,
+          child: Opacity(
+            opacity: 0,
             child: ZegoUIKitPrebuiltLiveAudioRoom(
               appID: 1234567890, appSign: "YOUR_APP_SIGN",
               userID: myUserID, userName: myUserName, roomID: widget.roomID,
@@ -222,20 +288,19 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
             ),
           ),
         ),
-        if (seatEmoji != null) Positioned(
-          top: 105, left: 18,
-          child: TweenAnimationBuilder(
-            tween: Tween<double>(begin: 0, end: 1),
-            duration: const Duration(milliseconds: 500),
-            builder: (c, double v, child) => Transform.scale(
-              scale: 0.8 + 0.2 * v,
-              child: Transform.translate(
-                offset: Offset(0, -8 * v),
-                child: Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: Colors.black.withOpacity(0.45), shape: BoxShape.circle, border: Border.all(color: const Color(0xFFFFD700), width: 2)), child: Text(seatEmoji!, style: const TextStyle(fontSize: 52, decoration: TextDecoration.none))),
-              ),
-            ),
+
+        // 3. Apni Seat - 8 Seat, Transparent, Background dikhega
+        Positioned(
+          top: 110, left: 16, right: 16,
+          child: GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4, mainAxisSpacing: 18, crossAxisSpacing: 10, childAspectRatio: 0.85),
+            itemCount: 8,
+            itemBuilder: (c, i) => seatBox(i),
           ),
         ),
+
         Positioned(top: 45, left: 12, right: 12, child: Row(children: [
           GestureDetector(onTap: openMembers, child: Container(padding: const EdgeInsets.all(2), decoration: const BoxDecoration(color: Color(0xFFFFD700), shape: BoxShape.circle), child: dpWidget(22, 22))),
           const SizedBox(width: 8),
