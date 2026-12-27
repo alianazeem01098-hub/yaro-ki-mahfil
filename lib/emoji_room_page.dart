@@ -12,7 +12,7 @@ class EmojiRoomPage extends StatefulWidget {
 }
 
 class _EmojiRoomPageState extends State<EmojiRoomPage> {
-  AnimatedEmojis? bigEmoji;
+  AnimatedEmojiData? bigEmoji;
   String roomDP = "🎤";
   bool isFollowed = false;
   int followers = 128;
@@ -47,7 +47,9 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
         },
       ),
     );
-  }  void openGift() {
+  }
+
+  void openGift() {
     showModalBottomSheet(
       context: context,
       backgroundColor: const Color(0xFF1A0B30),
@@ -97,4 +99,83 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
     );
   }
 
-  void open
+  void openPK() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1A0B30),
+      builder: (c) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Padding(padding: EdgeInsets.all(14), child: Text("PK Timer Chuno", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
+          for (int m in [10, 20, 40, 60])
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+              child: GestureDetector(
+                onTap: () {
+                  Navigator.pop(context);
+                  setState(() { pkOn = true; pkSec = m * 60; });
+                  pkTimer?.cancel();
+                  pkTimer = Timer.periodic(const Duration(seconds: 1), (t) {
+                    if (pkSec <= 0) { t.cancel(); if (mounted) setState(() { pkOn = false; }); }
+                    else { if (mounted) setState(() { pkSec--; }); }
+                  });
+                },
+                child: Container(padding: const EdgeInsets.symmetric(vertical: 12), decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(14)), child: Center(child: Text("$m Minute PK", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)))),
+              ),
+            ),
+          const SizedBox(height: 12),
+        ],
+      ),
+    );
+  }
+
+  Widget btn(String icon, String label, VoidCallback onTap, {bool active = false}) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Column(children: [
+          Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: active ? const Color(0xFFFFD700) : Colors.white, shape: BoxShape.circle), child: Text(icon, style: const TextStyle(fontSize: 20, decoration: TextDecoration.none))),
+          const SizedBox(height: 2),
+          Text(label, style: const TextStyle(color: Colors.white, fontSize: 10, decoration: TextDecoration.none)),
+        ]),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Stack(
+        children: [
+          ZegoUIKitPrebuiltLiveAudioRoom(
+            appID: 542687046,
+            appSign: "0308ecfdb6c47f37743f3c43a2b29af8f82aaaba9d6abb6c06541a0",
+            userID: DateTime.now().millisecondsSinceEpoch.toString(),
+            userName: "Yaar",
+            roomID: widget.roomID,
+            config: ZegoUIKitPrebuiltLiveAudioRoomConfig(),
+          ),
+          Positioned(
+            top: 45, left: 12, right: 12,
+            child: Row(
+              children: [
+                GestureDetector(onTap: openSettings, child: Container(padding: const EdgeInsets.all(3), decoration: const BoxDecoration(color: Color(0xFFFFD700), shape: BoxShape.circle), child: CircleAvatar(radius: 22, backgroundColor: const Color(0xFF2A1650), child: Text(roomDP, style: const TextStyle(fontSize: 24, decoration: TextDecoration.none))))),
+                const SizedBox(width: 8),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text("Yaro Ki Mahfil", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, decoration: TextDecoration.none)), Text("$followers Followers - $seatCount Seat - ${isLocked ? 'Locked' : 'Unlocked'}", style: const TextStyle(color: Colors.white70, fontSize: 11, decoration: TextDecoration.none))])),
+                GestureDetector(onTap: () { setState(() { isFollowed = !isFollowed; followers += isFollowed ? 1 : -1; }); }, child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7), decoration: BoxDecoration(color: isFollowed ? Colors.white : const Color(0xFFFFD700), borderRadius: BorderRadius.circular(20)), child: Text(isFollowed ? "Following" : "+ Follow", style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, decoration: TextDecoration.none)))),
+                const SizedBox(width: 6),
+                for (var g in topGifters) Container(margin: const EdgeInsets.only(left: 3), child: CircleAvatar(radius: 15, backgroundColor: Colors.orange, child: Text(g, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, decoration: TextDecoration.none)))),
+              ],
+            ),
+          ),
+          if (pkOn) Positioned(top: 100, left: 12, right: 12, child: Container(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10), decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(20)), child: Center(child: Text("PK LIVE - ${(pkSec ~/ 60).toString().padLeft(2, '0')}:${(pkSec % 60).toString().padLeft(2, '0')}", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, decoration: TextDecoration.none))))),
+          if (bigEmoji != null) Positioned(top: MediaQuery.of(context).size.height * 0.30, left: 0, right: 0, child: Center(child: AnimatedEmoji(bigEmoji!, size: 110))),
+          Positioned(
+            left: 10, right: 10, bottom: 14,
+            child: Container(padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6), decoration: BoxDecoration(color: Colors.black.withOpacity(0.75), borderRadius: BorderRadius.circular(30)), child: Row(children: [btn(micOn ? "🎤" : "🔇", "Mic", () => setState(() { micOn = !micOn; }), active: micOn), btn("😀", "Emoji", openEmoji), btn("🎁", "Gift", openGift), btn("⚔️", "PK", openPK, active: pkOn)])),
+          ),
+        ],
+      ),
+    );
+  }
+}
