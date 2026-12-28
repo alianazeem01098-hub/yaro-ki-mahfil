@@ -653,6 +653,7 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
                 ),
               ),
             ),
+          // FIX - Yahi wali line me galti thi - ab sahi hai
           Positioned(
             left: 12, right: 12, bottom: 130,
             child: Column(
@@ -664,12 +665,12 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        m["name"] == myUserName
+                        m['name'] == myUserName
                             ? UserDP(size: 26)
                             : CircleAvatar(
                                 radius: 13,
                                 backgroundColor: const Color(0xFFFFD700),
-                                child: Text(m["dp"]!.length > 2 ? m["dp"]![0] : m["dp"]!, style: const TextStyle(fontSize: 11, decoration: TextDecoration.none)),
+                                child: Text(m['dp']!.length > 2 ? m['dp']![0] : m['dp']!, style: const TextStyle(fontSize: 11, decoration: TextDecoration.none)),
                               ),
                         const SizedBox(width: 6),
                         Flexible(
@@ -682,5 +683,4 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
                             child: Text.rich(
                               TextSpan(
                                 children: [
-                                  TextSpan(text: "${m["name"]}: ", style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold, fontSize: 12)),
-                              
+                                  TextSpan(text: '${m['name']}: ', style: const TextStyle(color: Color(0xFFFFD700), fontWeight: Fo
