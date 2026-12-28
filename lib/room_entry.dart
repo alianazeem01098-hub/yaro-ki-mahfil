@@ -44,7 +44,15 @@ class _RoomEntryPantherState extends State<RoomEntryPanther> {
         child: SizedBox(
           height: 300,
           width: 300,
-          child: VideoPlayer(_controller),
+          // Yahi line apne aap transparent karegi
+          // Kaala background gayab, sirf panther dikhega
+          child: ColorFiltered(
+            colorFilter: ColorFilter.mode(
+              Colors.black,
+              BlendMode.screen,
+            ),
+            child: VideoPlayer(_controller),
+          ),
         ),
       ),
     );
