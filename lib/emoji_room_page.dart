@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lottie/lottie.dart';
-import 'package:zego_uikit_prebuilt_live_audio_room/zego_uikit_prebuilt_live_audio_room.dart';
 import 'emoji_box.dart';
 import 'user_data.dart';
 
@@ -15,7 +14,6 @@ class EmojiRoomPage extends StatefulWidget {
 }
 
 class _EmojiRoomPageState extends State<EmojiRoomPage> {
-  // FIX - Nayi Seat Emoji - har seat pe alag emoji
   Map<int, String> seatEmojis = {};
   String roomDP = "💎";
   String roomName = "Yaro Ki Mahfil";
@@ -128,7 +126,6 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
     });
   }
 
-  // FIX - Emoji kholo -> Tap karo -> Wahi emoji uski seat pe dikhega
   void openEmoji() {
     showModalBottomSheet(
       context: context,
@@ -567,7 +564,6 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
               ),
             ],
           ),
-          // FIX - Seat pe bilkul upar bada Emoji - React karte hue
           if (seatEmojis.containsKey(index))
             Positioned(
               top: -28, right: -8,
@@ -593,20 +589,6 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
             Positioned.fill(child: Image.file(roomBGFile!, fit: BoxFit.cover))
           else
             Positioned.fill(child: Container(decoration: BoxDecoration(gradient: LinearGradient(colors: bgs[bgIndex], begin: Alignment.topCenter, end: Alignment.bottomCenter)))),
-          Positioned(
-            width: 1, height: 1, top: 0, left: 0,
-            child: Opacity(
-              opacity: 0,
-              child: ZegoUIKitPrebuiltLiveAudioRoom(
-                appID: 1234567890,
-                appSign: "YOUR_APP_SIGN",
-                userID: myUserID,
-                userName: myUserName,
-                roomID: widget.roomID,
-                config: ZegoUIKitPrebuiltLiveAudioRoomConfig(),
-              ),
-            ),
-          ),
           Positioned(
             top: 110, left: 16, right: 16,
             child: GridView.builder(
@@ -684,9 +666,21 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
                       children: [
                         m["name"] == myUserName
                             ? UserDP(size: 26)
-                            : CircleAvatar(radius: 13, backgroundColor: const Color(0xFFFFD700), child: Text(m["dp"]!.length > 2 ? m["dp"]![0] : m["dp"]!, style: const TextStyle(fontSize: 11, decoration: TextDecoration.none))),
+                            : CircleAvatar(
+                                radius: 13,
+                                backgroundColor: const Color(0xFFFFD700),
+                                child: Text(m["dp"]!.length > 2 ? m["dp"]![0] : m["dp"]!, style: const TextStyle(fontSize: 11, decoration: TextDecoration.none)),
+                              ),
                         const SizedBox(width: 6),
                         Flexible(
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                            decoration: BoxDecoration(color: Colors.black.withOpacity(0.45), borderRadius: BorderRadius.circular(14)
+                            decoration: BoxDecoration(
+                              color: Colors.black.withOpacity(0.45),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Text.rich(
+                              TextSpan(
+                                children: [
+                                  TextSpan(text: "${m["name"]}: ", style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold, fontSize: 12)),
+                              
