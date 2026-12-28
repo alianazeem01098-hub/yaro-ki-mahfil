@@ -550,4 +550,295 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
               top: -28, right: -8,
               child: Container(
                 padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(color: Colors.black.withOpacity
+                decoration: BoxDecoration(color: Colors.black.withOpacity  Widget seatBox(int index) {
+    var s = seats[index];
+    bool isEmpty = s == null;
+    bool isMe = s?["name"] == myUserName;
+    return GestureDetector(
+      onTap: () => sitOnSeat(index),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 62,
+                height: 62,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: isEmpty ? Colors.white24 : Colors.transparent,
+                  border: Border.all(color: Colors.white60, width: 1.5),
+                ),
+                child: Center(
+                  child: isEmpty
+                      ? const Text("+", style: TextStyle(fontSize: 26, decoration: TextDecoration.none))
+                      : isMe
+                          ? UserDP(size: 58)
+                          : CircleAvatar(
+                              radius: 28,
+                              backgroundColor: const Color(0xFFFFD700),
+                              child: Text(s!["dp"]!.length > 2 ? s["dp"]![0] : s["dp"]!, style: const TextStyle(fontSize: 26, decoration: TextDecoration.none)),
+                            ),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                isEmpty ? "" : s!["name"]!,
+                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, decoration: TextDecoration.none, shadows: [Shadow(color: Colors.black, blurRadius: 6)]),
+              ),
+            ],
+          ),
+          if (seatEmojis.containsKey(index))
+            Positioned(
+              top: -28,
+              right: -8,
+              child: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(color: Colors.black54, shape: BoxShape.circle, border: Border.all(color: const Color(0xFFFFD700), width: 1.5)),
+                child: Text(seatEmojis[index]!, style: const TextStyle(fontSize: 38, decoration: TextDecoration.none)),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    var showMsgs = ibMsgs.length > 3 ? ibMsgs.sublist(ibMsgs.length - 3) : ibMsgs;
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: Stack(
+        children: [
+          if (roomBGFile != null)
+            Positioned.fill(child: Image.file(roomBGFile!, fit: BoxFit.cover))
+          else
+            Positioned.fill(child: Container(decoration: BoxDecoration(gradient: LinearGradient(colors: bgs[bgIndex], begin: Alignment.topCenter, end: Alignment.bottomCenter)))),
+          Positioned(
+            top: 110,
+            left: 16,
+            right: 16,
+            child: GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 0.85),
+              itemCount: 8,
+              itemBuilder: (c, i) => seatBox(i),
+            ),
+          ),
+          Positioned(
+            top: 45,
+            left: 12,
+            right: 12,
+            child: Row(
+              children: [
+                GestureDetector(
+                  onTap: openMembers,
+                  child: Container(padding: const EdgeInsets.all(2), decoration: const BoxDecoration(color: Color(0xFFFFD700), shape: BoxShape.circle), child: dpWidget(22, 22)),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(roomName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 17, decoration: TextDecoration.none, shadows: [Shadow(color: Colors.black, blurRadius: 6)])),
+                ),
+                GestureDetector(
+                  onTap: openGiftList,
+                  child: Row(
+                    children: [
+                      for (int i = 0; i < 3; i++)
+                        Container(
+                          margin: EdgeInsets.only(left: i == 0 ? 0 : 2),
+                          padding: const EdgeInsets.all(1.5),
+                          decoration: BoxDecoration(shape: BoxShape.circle, color: i == 0 ? const Color(0xFFFFD700) : Colors.white),
+                          child: CircleAvatar(radius: 11, backgroundColor: const Color(0xFF2A1650), child: Text(topGifters[i]["dp"], style: const TextStyle(fontSize: 11, decoration: TextDecoration.none))),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                GestureDetector(
+                  onTap: () { setState(() { isFollowed = !isFollowed; }); },
+                  child: Container(
+                    padding: const EdgeInsets.all(7),
+                    decoration: BoxDecoration(color: isFollowed ? Colors.white : const Color(0xFFFFD700), shape: BoxShape.circle),
+                    child: Icon(isFollowed ? Icons.check : Icons.add, size: 14, color: Colors.black),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                GestureDetector(
+                  onTap: openSettings,
+                  child: Container(padding: const EdgeInsets.all(7), decoration: BoxDecoration(color: Colors.black54, shape: BoxShape.circle), child: const Icon(Icons.settings, size: 16, color: Colors.white)),
+                ),
+              ],
+            ),
+          ),
+          if (pkOn)
+            Positioned(
+              top: 95,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(20)),
+                  child: Text("PK ${pkSec ~/ 60}:${(pkSec % 60).toString().padLeft(2, '0')}", style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold, decoration: TextDecoration.none)),
+                ),
+              ),
+            ),
+          Positioned(
+            left: 12,
+            right: 12,
+            bottom: 130,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var m in showMsgs)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        m["name"] == myUserName
+                            ? UserDP(size: 26)
+                            : CircleAvatar(
+                                radius: 13,
+                                backgroundColor: const Color(0xFFFFD700),
+                                child: Text(m["dp"]!.length > 2 ? m["dp"]![0] : m["dp"]!, style: const TextStyle(fontSize: 11, decoration: TextDecoration.none)),
+                              ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(14)),
+                            child: Text.rich(
+                              TextSpan(
+                                children: [
+                                  TextSpan(text: m['name'].toString() + ": ", style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold, fontSize: 12)),
+                                  TextSpan(text: m['msg'].toString(), style: const TextStyle(color: Colors.white, fontSize: 12)),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Positioned(
+            left: 12,
+            right: 12,
+            bottom: 78,
+            child: Row(
+              children: [
+                dpWidget(16, 14),
+                const SizedBox(width: 8),
+                Expanded(child: Text(roomName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13, decoration: TextDecoration.none, shadows: [Shadow(color: Colors.black, blurRadius: 6)]))),
+                const Text("❤️ 128", style: TextStyle(color: Colors.white, fontSize: 12, decoration: TextDecoration.none)),
+              ],
+            ),
+          ),
+          Positioned(
+            left: 12,
+            right: 12,
+            bottom: 18,
+            child: Row(
+              children: [
+                btn("💬", "IB", openIB),
+                btn("😍", "Emoji", openEmoji),
+                btn("🎁", "Gift", openGift),
+                btn("⚔️", "PK", openPK, active: pkOn),
+                btn(micOn ? "🎤" : "🔇", micOn ? "Mic On" : "Mic Off", () { setState(() { micOn = !micOn; }); }, active: micOn),
+                btn(isVideoRoom ? "📹" : "🎙️", isVideoRoom ? "Video" : "Audio", () { setState(() { isVideoRoom = !isVideoRoom; }); }),
+              ],
+            ),
+          ),
+          if (showEntry)
+            Positioned.fill(
+              child: GestureDetector(
+                onTap: () => setState(() => showEntry = false),
+                child: Container(
+                  color: Colors.transparent,
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (entryType == "normal")
+                          Column(
+                            children: [
+                              UserDP(size: 90),
+                              const SizedBox(height: 12),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
+                                decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(30)),
+                                child: Text("Welcome  •  " + myUserName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16, decoration: TextDecoration.none)),
+                              ),
+                            ],
+                          ),
+                        if (entryType == "vip")
+                          Column(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(4),
+                                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Color(0xFFFFD700), width: 3), boxShadow: [BoxShadow(color: Color(0xFFFFD700), blurRadius: 30, spreadRadius: 8)]),
+                                child: UserDP(size: 95),
+                              ),
+                              const SizedBox(height: 12),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 9),
+                                decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFFFD700), Color(0xFFFF8C00)]), borderRadius: BorderRadius.circular(30)),
+                                child: Text("VIP ENTRY  •  " + myUserName, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 16, decoration: TextDecoration.none)),
+                              ),
+                              const SizedBox(height: 8),
+                              const Text("✨ Golden Light Entry ✨", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14, decoration: TextDecoration.none, shadows: [Shadow(color: Colors.black, blurRadius: 10)])),
+                            ],
+                          ),
+                        if (entryType == "svip")
+                          Column(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(5),
+                                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Color(0xFFFF0000), width: 3), boxShadow: [BoxShadow(color: Colors.red, blurRadius: 40, spreadRadius: 12), BoxShadow(color: Color(0xFFFFD700), blurRadius: 30, spreadRadius: 6)]),
+                                child: UserDP(size: 100),
+                              ),
+                              const SizedBox(height: 12),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 10),
+                                decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFFF0000), Color(0xFFFFD700)]), borderRadius: BorderRadius.circular(30)),
+                                child: Text("SVIP ENTRY  •  " + myUserName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 17, decoration: TextDecoration.none)),
+                              ),
+                              const SizedBox(height: 8),
+                              const Text("🔥 Fire Entry 🔥", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15, decoration: TextDecoration.none, shadows: [Shadow(color: Colors.black, blurRadius: 10)])),
+                            ],
+                          ),
+                        if (entryType == "king")
+                          Column(
+                            children: [
+                              const Text("👑", style: TextStyle(fontSize: 60, decoration: TextDecoration.none, shadows: [Shadow(color: Color(0xFFFFD700), blurRadius: 20)])),
+                              Container(
+                                padding: const EdgeInsets.all(5),
+                                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Color(0xFFFFD700), width: 4), boxShadow: [BoxShadow(color: Color(0xFFFFD700), blurRadius: 50, spreadRadius: 15)]),
+                                child: UserDP(size: 105),
+                              ),
+                              const SizedBox(height: 12),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
+                                decoration: BoxDecoration(color: const Color(0xFFFFD700), borderRadius: BorderRadius.circular(30), boxShadow: [BoxShadow(color: Color(0xFFFFD700), blurRadius: 25)]),
+                                child: Text("KING ENTRY  •  " + myUserName, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 18, decoration: TextDecoration.none)),
+                              ),
+                              const SizedBox(height: 8),
+                              const Text("👑 King Aaya Hai 👑", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15, decoration: TextDecoration.none, shadows: [Shadow(color: Colors.black, blurRadius: 10)])),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
