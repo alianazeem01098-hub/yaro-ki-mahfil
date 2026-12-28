@@ -1,74 +1,73 @@
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
 
-class EmojiBox extends StatefulWidget {
+class EmojiBox extends StatelessWidget {
   final Function(String) onPick;
   const EmojiBox({super.key, required this.onPick});
-  @override
-  State<EmojiBox> createState() => _EmojiBoxState();
-}
 
-class _EmojiBoxState extends State<EmojiBox> with SingleTickerProviderStateMixin {
-  late AnimationController _ctrl;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 700))..repeat(reverse: true);
+  String noto(String code) {
+    return "https://fonts.gstatic.com/s/e/notoemoji/latest/$code/lottie.json";
   }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  final List<String> list = [
-    // Hasne wale - hilte hue
-    "😂","🤣","😹","😆","😅","😜","😝","😛","😋","😁",
-    // Dance karne wale - nachte hue
-    "💃","🕺","👯","👯‍♀️","🪩","🎶","🎵","🎤","🎧","💃🕺",
-    // Gudda-Guddiya - chalti hui
-    "🧸","🪆","👰","🤵","👩‍❤️‍👨","👩‍❤️‍💋‍👨","💏","💋","❤️","😍",
-    // Gulab dene wali guddiya - fool deti hui
-    "🌹","💐","🌷","🌸","🌺","🥀","🌻","💌","👩‍❤️‍💋‍👨","🌹💃",
-    // Masti wale
-    "🔥","👑","🚀","🎁","🎉","🥳","😎","🦁","🐯","🦄",
-  ];
 
   @override
   Widget build(BuildContext context) {
+    // FREE Google Noto Animated Emoji - bina download ke
+    List<Map<String, String>> lottieEmojis = [
+      {"name": "Hasne wala", "url": noto("1f602")}, // 😂
+      {"name": "Rone wala", "url": noto("1f62d")}, // 😭
+      {"name": "Dil wala", "url": noto("1f60d")}, // 😍
+      {"name": "Aag", "url": noto("1f525")}, // 🔥
+      {"name": "Gussa", "url": noto("1f621")}, // 😡
+      {"name": "Cool", "url": noto("1f60e")}, // 😎
+      {"name": "Party", "url": noto("1f973")}, // 🥳
+      {"name": "Sochne wala", "url": noto("1f914")}, // 🤔
+    ];
+
+    List<String> normalEmojis = ["😍", "😂", "❤️", "🔥", "👑", "🎉", "😎", "😭"];
+
     return Container(
-      height: 380,
       padding: const EdgeInsets.all(14),
-      decoration: const BoxDecoration(color: Color(0xFF1A0B30), borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      decoration: const BoxDecoration(
+        color: Color(0xFF1A0B30),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          const Row(children: [
-            Text("✨ Animated Emoji - 50", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
-            Spacer(),
-            Text("Seat pe dikhega", style: TextStyle(color: Color(0xFFFFD700), fontSize: 12)),
-          ]),
-          const SizedBox(height: 4),
-          const Text("Hasne wale • Dance wale • Gudda-Guddiya • Gulab dene wali", style: TextStyle(color: Colors.white60, fontSize: 11)),
+          const Text("Hilne Wale Emoji - FREE", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
           const SizedBox(height: 12),
-          Expanded(
-            child: GridView.builder(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 5, mainAxisSpacing: 10, crossAxisSpacing: 10),
-              itemCount: list.length,
-              itemBuilder: (c, i) => GestureDetector(
-                onTap: () => widget.onPick(list[i]),
-                child: AnimatedBuilder(
-                  animation: _ctrl,
-                  builder: (c, child) => Transform.translate(
-                    offset: Offset(0, -3 * _ctrl.value),
-                    child: child,
-                  ),
-                  child: Container(
-                    decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(14)),
-                    child: Center(child: Text(list[i], style: const TextStyle(fontSize: 32, decoration: TextDecoration.none))),
-                  ),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4, mainAxisSpacing: 10, crossAxisSpacing: 10),
+            itemCount: lottieEmojis.length,
+            itemBuilder: (c, i) => GestureDetector(
+              onTap: () => onPick(lottieEmojis[i]["url"]!),
+              child: Container(
+                decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(14)),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Expanded(child: Lottie.network(lottieEmojis[i]["url"]!)),
+                    Text(lottieEmojis[i]["name"]!, style: const TextStyle(color: Colors.white70, fontSize: 9)),
+                  ],
                 ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Text("Normal Emoji", style: TextStyle(color: Colors.white70, fontSize: 12)),
+          const SizedBox(height: 8),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4, mainAxisSpacing: 10, crossAxisSpacing: 10),
+            itemCount: normalEmojis.length,
+            itemBuilder: (c, i) => GestureDetector(
+              onTap: () => onPick(normalEmojis[i]),
+              child: Container(
+                decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(14)),
+                child: Center(child: Text(normalEmojis[i], style: const TextStyle(fontSize: 30, decoration: TextDecoration.none))),
               ),
             ),
           ),
