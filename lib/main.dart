@@ -8,10 +8,13 @@ import 'profile_page.dart';
 import 'events_page.dart';
 import 'theme.dart';
 import 'ai_page.dart';
+import 'user_data.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
+  // FIX - App khulte hi Profile wali DP load karo - taaki har jagah wahi DP aaye
+  await UserData.load();
   runApp(const MyApp());
 }
 
