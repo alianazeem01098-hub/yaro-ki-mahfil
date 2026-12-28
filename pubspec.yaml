@@ -22,6 +22,7 @@ dependencies:
   firebase_auth: ^5.4.2
   cloud_firestore: ^5.6.2
   lottie: ^3.0.0
+  video_player: ^2.9.5
 
 dev_dependencies:
   flutter_test:
@@ -34,4 +35,4 @@ flutter:
   assets:
     - assets/supercar.json
     - assets/Sad_Emoji_1.json
-    - assets/panther_transparent.png
+    - assets/panther_entry.mp4
