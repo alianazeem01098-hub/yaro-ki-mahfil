@@ -9,7 +9,6 @@ class ShopScreen extends StatelessWidget {
       backgroundColor: Colors.transparent,
       body: Stack(
         children: [
-          // Transparent background - peeche ka dikhega
           Container(color: Colors.transparent),
 
           // Wahi wala panther - transparent
@@ -22,7 +21,6 @@ class ShopScreen extends StatelessWidget {
             ),
           ),
 
-          // Shop ka text
           Positioned(
             bottom: 80,
             left: 0,
