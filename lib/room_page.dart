@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'user_data.dart';
 
 class RoomPage extends StatefulWidget {
   final String title;
@@ -32,6 +33,9 @@ class _RoomPageState extends State<RoomPage> {
     profileDp = p.getString("my_profile_dp") ?? "";
     mySeat = p.getInt("room_seat_${widget.title}") ?? -1;
     myCoins = int.tryParse(p.getString("my_coins") ?? "100") ?? 100;
+    if (profileDp.isNotEmpty) {
+      UserData.dpFile.value = File(profileDp);
+    }
     setState(() {});
   }
 
@@ -68,38 +72,10 @@ class _RoomPageState extends State<RoomPage> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ListTile(
-                leading: const Text("🌹", style: TextStyle(fontSize: 26)),
-                title: const Text("Rose"),
-                trailing: const Text("5 Coins"),
-                onTap: () {
-                  _sendGift("Rose", "🌹", 5);
-                },
-              ),
-              ListTile(
-                leading: const Text("❤️", style: TextStyle(fontSize: 26)),
-                title: const Text("Heart"),
-                trailing: const Text("10 Coins"),
-                onTap: () {
-                  _sendGift("Heart", "❤️", 10);
-                },
-              ),
-              ListTile(
-                leading: const Text("🎁", style: TextStyle(fontSize: 26)),
-                title: const Text("Gift Box"),
-                trailing: const Text("20 Coins"),
-                onTap: () {
-                  _sendGift("Gift Box", "🎁", 20);
-                },
-              ),
-              ListTile(
-                leading: const Text("👑", style: TextStyle(fontSize: 26)),
-                title: const Text("Crown"),
-                trailing: const Text("50 Coins"),
-                onTap: () {
-                  _sendGift("Crown", "👑", 50);
-                },
-              ),
+              ListTile(leading: const Text("🌹", style: TextStyle(fontSize: 26)), title: const Text("Rose"), trailing: const Text("5 Coins"), onTap: () { _sendGift("Rose", "🌹", 5); }),
+              ListTile(leading: const Text("❤️", style: TextStyle(fontSize: 26)), title: const Text("Heart"), trailing: const Text("10 Coins"), onTap: () { _sendGift("Heart", "❤️", 10); }),
+              ListTile(leading: const Text("🎁", style: TextStyle(fontSize: 26)), title: const Text("Gift Box"), trailing: const Text("20 Coins"), onTap: () { _sendGift("Gift Box", "🎁", 20); }),
+              ListTile(leading: const Text("👑", style: TextStyle(fontSize: 26)), title: const Text("Crown"), trailing: const Text("50 Coins"), onTap: () { _sendGift("Crown", "👑", 50); }),
             ],
           ),
         );
@@ -119,6 +95,28 @@ class _RoomPageState extends State<RoomPage> {
     await _save();
   }
 
+  Widget _seatWidget(int i) {
+    bool isMine = mySeat == i;
+    return GestureDetector(
+      onTap: () async {
+        setState(() { mySeat = i; });
+        await _save();
+      },
+      child: Column(
+        children: [
+          Container(
+            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: isMine ? const Color(0xFFFFD700) : Colors.white30, width: 2)),
+            child: isMine
+                ? UserDP(size: 58)
+                : const CircleAvatar(radius: 29, backgroundColor: Colors.white10, child: Text("➕", style: TextStyle(fontSize: 20))),
+          ),
+          const SizedBox(height: 4),
+          Text(isMine ? "Tum" : "Seat ${i + 1}", style: const TextStyle(color: Colors.white, fontSize: 11)),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -127,12 +125,7 @@ class _RoomPageState extends State<RoomPage> {
         backgroundColor: const Color(0xFF14082A),
         title: Text(widget.title, style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold)),
         actions: [
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: Text("$myCoins Coins", style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold)),
-            ),
-          ),
+          Center(child: Padding(padding: const EdgeInsets.only(right: 8), child: Text("$myCoins Coins", style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold)))),
           IconButton(onPressed: _pickBg, icon: const Icon(Icons.wallpaper, color: Colors.white)),
           IconButton(onPressed: _showGift, icon: const Icon(Icons.card_giftcard, color: Color(0xFFFFD700))),
         ],
@@ -142,21 +135,13 @@ class _RoomPageState extends State<RoomPage> {
           Container(
             height: 200,
             width: double.infinity,
-            decoration: BoxDecoration(
-              color: const Color(0xFF2A1650),
-              border: Border.all(color: const Color(0xFFFFD700)),
-            ),
+            decoration: BoxDecoration(color: const Color(0xFF2A1650), border: Border.all(color: const Color(0xFFFFD700)), image: roomBg.isNotEmpty ? DecorationImage(image: FileImage(File(roomBg)), fit: BoxFit.cover) : null),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 GestureDetector(
                   onTap: _pickDp,
-                  child: CircleAvatar(
-                    radius: 40,
-                    backgroundImage: roomDp.isNotEmpty ? FileImage(File(roomDp)) : null,
-                    backgroundColor: Colors.white,
-                    child: roomDp.isEmpty ? const Icon(Icons.groups, size: 40, color: Colors.purple) : null,
-                  ),
+                  child: CircleAvatar(radius: 40, backgroundImage: roomDp.isNotEmpty ? FileImage(File(roomDp)) : null, backgroundColor: Colors.white, child: roomDp.isEmpty ? const Icon(Icons.groups, size: 40, color: Colors.purple) : null),
                 ),
                 const SizedBox(height: 8),
                 Text(widget.title, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
@@ -166,86 +151,34 @@ class _RoomPageState extends State<RoomPage> {
           const SizedBox(height: 10),
           const Text("Seats - Seat pe click karo, Profile DP dikhegi", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              _seatWidget(0),
-              _seatWidget(1),
-              _seatWidget(2),
-              _seatWidget(3),
-            ],
-          ),
-          const SizedBox(height: 12),
+          Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [_seatWidget(0), _seatWidget(1), _seatWidget(2), _seatWidget(3)]),
+          const SizedBox(height: 10),
           Expanded(
             child: ListView.builder(
               padding: const EdgeInsets.all(12),
               itemCount: chats.length,
               itemBuilder: (ctx, i) {
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-                  child: Text(chats[i]),
-                );
+                return Padding(padding: const EdgeInsets.only(bottom: 8), child: Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(12)), child: Text(chats[i], style: const TextStyle(color: Colors.white))));
               },
             ),
           ),
-          Container(
+          Padding(
             padding: const EdgeInsets.all(12),
-            color: const Color(0xFF2A1650),
             child: Row(
               children: [
-                Expanded(
-                  child: TextField(
-                    controller: c,
-                    style: const TextStyle(color: Colors.white),
-                    decoration: const InputDecoration(
-                      hintText: "Message likho",
-                      hintStyle: TextStyle(color: Colors.white54),
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                IconButton(
-                  onPressed: () {
-                    if (c.text.isNotEmpty) {
-                      chats.add("Me: ${c.text}");
-                      c.clear();
-                      setState(() {});
-                    }
+                Expanded(child: TextField(controller: c, style: const TextStyle(color: Colors.white), decoration: InputDecoration(hintText: "Type karo...", hintStyle: const TextStyle(color: Colors.white38), filled: true, fillColor: Colors.white10, border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none)))),
+                const SizedBox(width: 8),
+                GestureDetector(
+                  onTap: () {
+                    if (c.text.trim().isEmpty) return;
+                    setState(() { chats.add("Me: ${c.text.trim()}"); });
+                    c.clear();
                   },
-                  icon: const Icon(Icons.send, color: Color(0xFFFFD700)),
+                  child: Container(padding: const EdgeInsets.all(12), decoration: const BoxDecoration(color: Color(0xFFFFD700), shape: BoxShape.circle), child: const Icon(Icons.send, color: Colors.black)),
                 ),
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _seatWidget(int i) {
-    bool isMe = mySeat == i;
-    return GestureDetector(
-      onTap: () async {
-        if (isMe) {
-          mySeat = -1;
-        } else {
-          mySeat = i;
-        }
-        setState(() {});
-        await _save();
-      },
-      child: Column(
-        children: [
-          CircleAvatar(
-            radius: 26,
-            backgroundImage: isMe && profileDp.isNotEmpty ? FileImage(File(profileDp)) : null,
-            backgroundColor: isMe ? const Color(0xFFFFD700) : Colors.white24,
-            child: isMe && profileDp.isNotEmpty ? null : const Icon(Icons.person, color: Colors.white),
-          ),
-          Text(isMe ? "Tum" : "Seat ${i + 1}", style: const TextStyle(color: Colors.white, fontSize: 12)),
         ],
       ),
     );
