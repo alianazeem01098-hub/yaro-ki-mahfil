@@ -1,0 +1,52 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
+
+class RoomEntryPanther extends StatefulWidget {
+  const RoomEntryPanther({super.key});
+
+  @override
+  State<RoomEntryPanther> createState() => _RoomEntryPantherState();
+}
+
+class _RoomEntryPantherState extends State<RoomEntryPanther> {
+  late VideoPlayerController _controller;
+  bool _show = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = VideoPlayerController.asset("assets/panther_entry.mp4")
+      ..initialize().then((_) {
+        setState(() {});
+        _controller.play();
+      });
+
+    // 5 second baad gayab
+    Timer(Duration(seconds: 5), () {
+      if (mounted) setState(() => _show = false);
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_show) return SizedBox.shrink();
+    if (!_controller.value.isInitialized) return SizedBox.shrink();
+
+    return IgnorePointer(
+      child: Center(
+        child: SizedBox(
+          height: 300,
+          width: 300,
+          child: VideoPlayer(_controller),
+        ),
+      ),
+    );
+  }
+}
