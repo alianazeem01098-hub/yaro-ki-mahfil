@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'user_data.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -31,6 +32,13 @@ class _ProfilePageState extends State<ProfilePage> {
       await p.setString("my_profile_id", myId);
     }
     myCoins = p.getString("my_coins") ?? "100";
+
+    // YE 2 LINE HI ASLI FIX HAI - Profile wali DP ko sab jagah wali bana diya
+    if (profileDp.isNotEmpty) {
+      UserData.dpFile.value = File(profileDp);
+    }
+    UserData.name.value = myName;
+
     if (mounted) setState(() {});
   }
 
@@ -40,33 +48,56 @@ class _ProfilePageState extends State<ProfilePage> {
     final p = await SharedPreferences.getInstance();
     setState(() => profileDp = img.path);
     await p.setString("my_profile_dp", img.path);
+    // Yahan se DP Room / Chat - har jagah badlegi
+    UserData.setDP(File(img.path));
   }
 
   Future<void> _editName() async {
     final c = TextEditingController(text: myName);
-    showDialog(context: context, builder: (_) => AlertDialog(
-      title: const Text("Naam Badlo"),
-      content: TextField(controller: c),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text("Cancel")),
-        ElevatedButton(onPressed: () async { final p = await SharedPreferences.getInstance(); setState(() => myName = c.text); await p.setString("my_profile_name", c.text); Navigator.pop(context); }, child: const Text("Save")),
-      ],
-    ));
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text("Naam Badlo"),
+        content: TextField(controller: c),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text("Cancel")),
+          ElevatedButton(
+            onPressed: () async {
+              final p = await SharedPreferences.getInstance();
+              setState(() => myName = c.text);
+              await p.setString("my_profile_name", c.text);
+              UserData.setName(c.text);
+              Navigator.pop(context);
+            },
+            child: const Text("Save"),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF14082A),
-      appBar: AppBar(backgroundColor: const Color(0xFF14082A), title: const Text("VIP Profile", style: TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold))),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF14082A),
+        title: const Text("VIP Profile", style: TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold)),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(children: [
-          GestureDetector(onTap: _pickDp, child: CircleAvatar(radius: 55, backgroundImage: profileDp.isNotEmpty ? FileImage(File(profileDp)) : null, backgroundColor: const Color(0xFFFFD700), child: profileDp.isEmpty ? const Icon(Icons.person, size: 60, color: Colors.black) : null)),
+          GestureDetector(
+            onTap: _pickDp,
+            child: UserDP(size: 110), // Ab ye DP har jagah wali hai
+          ),
           const SizedBox(height: 6),
           const Text("DP badalne ke liye DP pe click karo - Gallery se lagegi", style: TextStyle(color: Colors.white70, fontSize: 11)),
           const SizedBox(height: 12),
-          Row(mainAxisAlignment: MainAxisAlignment.center, children: [Text(myName, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)), IconButton(onPressed: _editName, icon: const Icon(Icons.edit, color: Color(0xFFFFD700), size: 20))]),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Text(myName, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+            IconButton(onPressed: _editName, icon: const Icon(Icons.edit, color: Color(0xFFFFD700), size: 20)),
+          ]),
           Text("ID: $myId", style: const TextStyle(color: Colors.white70)),
           const SizedBox(height: 16),
           Container(
@@ -74,8 +105,8 @@ class _ProfilePageState extends State<ProfilePage> {
             decoration: BoxDecoration(color: const Color(0xFF2A1650), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFFFD700))),
             child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
               Column(children: [Text(myCoins, style: const TextStyle(color: Color(0xFFFFD700), fontSize: 20, fontWeight: FontWeight.bold)), const Text("Coins", style: TextStyle(color: Colors.white70))]),
-              Column(children: const [Text("0", style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)), Text("Followers", style: TextStyle(color: Colors.white70))]),
-              Column(children: const [Text("VIP 1", style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)), Text("Level", style: TextStyle(color: Colors.white70))]),
+              const Column(children: [Text("0", style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)), Text("Followers", style: TextStyle(color: Colors.white70))]),
+              const Column(children: [Text("VIP 1", style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)), Text("Level", style: TextStyle(color: Colors.white70))]),
             ]),
           ),
           const SizedBox(height: 16),
