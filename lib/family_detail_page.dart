@@ -10,7 +10,8 @@ class FamilyDetailPage extends StatefulWidget {
 }
 
 class _FamilyDetailPageState extends State<FamilyDetailPage> {
-  List<String> members = ['Yaar 1', 'Yaar 2', 'Yaar 3', 'Yaar 4'];
+  // FIX - Pehla Member TU hai - isliye teri Profile wali DP yahan aayegi
+  List<String> members = [UserData.name.value, 'Yaar 1', 'Yaar 2', 'Yaar 3'];
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +41,7 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
             child: ListTile(
               tileColor: Colors.white12,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              // FIX - Agar ye Member TU hai to teri Profile wali DP aayegi, nahi to pehla letter
+              // FIX - Agar Member TU hai to teri Profile DP, nahi to pehla letter
               leading: m == UserData.name.value
                   ? UserDP(size: 40)
                   : CircleAvatar(backgroundColor: Colors.pink.shade200, child: Text(m[0], style: const TextStyle(color: Colors.white))),
