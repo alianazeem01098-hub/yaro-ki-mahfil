@@ -46,6 +46,11 @@ class _MainScreenState extends State<MainScreen> {
         selectedItemColor: const Color(0xFFFFD700),
         unselectedItemColor: Colors.white54,
         type: BottomNavigationBarType.fixed,
+        // YE 3 LINE SE ICON BADE HONGE - YAHI FIX HAI
+        iconSize: 28,
+        selectedFontSize: 10,
+        unselectedFontSize: 10,
+        selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
         currentIndex: index,
         onTap: (i) => setState(() => index = i),
         items: const [
