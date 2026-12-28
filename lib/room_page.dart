@@ -12,13 +12,11 @@ class RoomPage extends StatefulWidget {
 }
 
 class _RoomPageState extends State<RoomPage> {
+  int myCoins = 100;
   String roomDp = "";
   String roomBg = "";
-  String profileDp = "";
-  int mySeat = -1;
-  int myCoins = 100;
-  List<String> chats = ["Ayesha: Hi sab", "Bilal: Kya haal hai"];
-  TextEditingController c = TextEditingController();
+  List<String> chats = [];
+  List<bool> seats = List.filled(8, false);
 
   @override
   void initState() {
@@ -28,142 +26,90 @@ class _RoomPageState extends State<RoomPage> {
 
   Future<void> _load() async {
     final p = await SharedPreferences.getInstance();
+    myCoins = p.getInt("my_coins_${widget.title}") ?? 100;
     roomDp = p.getString("room_dp_${widget.title}") ?? "";
     roomBg = p.getString("room_bg_${widget.title}") ?? "";
-    profileDp = p.getString("my_profile_dp") ?? "";
-    mySeat = p.getInt("room_seat_${widget.title}") ?? -1;
-    myCoins = int.tryParse(p.getString("my_coins") ?? "100") ?? 100;
-
-    // FIX 1 - Agar is Room ki DP / BG khaali hai to pichli wali le aao
-    if (roomDp.isEmpty) {
-      roomDp = p.getString("last_room_dp") ?? "";
-    }
-    if (roomBg.isEmpty) {
-      roomBg = p.getString("last_room_bg") ?? "";
-    }
-
-    // FIX 2 - Room ka Chat bhi wapas layenge
-    List<String>? savedChats = p.getStringList("room_chats_${widget.title}");
-    if (savedChats != null && savedChats.isNotEmpty) {
-      chats = savedChats;
-    }
-
-    if (profileDp.isNotEmpty) {
-      UserData.dpFile.value = File(profileDp);
-    }
-    setState(() {});
+    chats = p.getStringList("room_chats_${widget.title}") ?? [];
+    List<String> s = p.getStringList("room_seats_${widget.title}") ?? [];
+    if (s.length == 8) seats = s.map((e) => e == "1").toList();
+    if (mounted) setState(() {});
   }
 
   Future<void> _save() async {
     final p = await SharedPreferences.getInstance();
+    await p.setInt("my_coins_${widget.title}", myCoins);
     await p.setString("room_dp_${widget.title}", roomDp);
     await p.setString("room_bg_${widget.title}", roomBg);
-    await p.setInt("room_seat_${widget.title}", mySeat);
-    await p.setString("my_coins", myCoins.toString());
     await p.setStringList("room_chats_${widget.title}", chats);
-
-    // FIX 3 - Pakka Save - Naam kuch bhi ho, DP / BG rahega
-    if (roomDp.isNotEmpty) {
-      await p.setString("last_room_dp", roomDp);
-    }
-    if (roomBg.isNotEmpty) {
-      await p.setString("last_room_bg", roomBg);
-    }
+    await p.setStringList("room_seats_${widget.title}", seats.map((e) => e ? "1" : "0").toList());
   }
 
   Future<void> _pickDp() async {
     final img = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 80);
     if (img == null) return;
-    roomDp = img.path;
-    setState(() {});
+    setState(() => roomDp = img.path);
     await _save();
   }
 
   Future<void> _pickBg() async {
     final img = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 80);
     if (img == null) return;
-    roomBg = img.path;
-    setState(() {});
+    setState(() => roomBg = img.path);
     await _save();
   }
 
   void _showGift() {
-    showDialog(
+    List<String> gifts = ["🌹", "❤️", "🎁", "👑", "💎"];
+    showModalBottomSheet(
       context: context,
-      builder: (ctx) {
-        return AlertDialog(
-          title: Text("Gift Bhejo - Coins: $myCoins"),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: const Text("🌹", style: TextStyle(fontSize: 26)),
-                title: const Text("Rose"),
-                trailing: const Text("5 Coins"),
-                onTap: () { _sendGift("Rose", "🌹", 5); },
-              ),
-              ListTile(
-                leading: const Text("❤️", style: TextStyle(fontSize: 26)),
-                title: const Text("Heart"),
-                trailing: const Text("10 Coins"),
-                onTap: () { _sendGift("Heart", "❤️", 10); },
-              ),
-              ListTile(
-                leading: const Text("🎁", style: TextStyle(fontSize: 26)),
-                title: const Text("Gift Box"),
-                trailing: const Text("20 Coins"),
-                onTap: () { _sendGift("Gift Box", "🎁", 20); },
-              ),
-              ListTile(
-                leading: const Text("👑", style: TextStyle(fontSize: 26)),
-                title: const Text("Crown"),
-                trailing: const Text("50 Coins"),
-                onTap: () { _sendGift("Crown", "👑", 50); },
-              ),
-            ],
-          ),
-        );
-      },
+      backgroundColor: const Color(0xFF1A0B38),
+      builder: (c) => Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text("Gift Bhejo", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 12,
+              children: gifts.map((g) => GestureDetector(
+                onTap: () async {
+                  Navigator.pop(context);
+                  setState(() {
+                    chats.add("Me: Gift bheja $g");
+                    myCoins += 10;
+                  });
+                  await _save();
+                },
+                child: Container(width: 60, height: 60, decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(14)), child: Center(child: Text(g, style: const TextStyle(fontSize: 28)))),
+              )).toList(),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
-  Future<void> _sendGift(String name, String emoji, int cost) async {
-    Navigator.pop(context);
-    if (myCoins < cost) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Coins kam hai! Event me Spin karke jeeto")),
-      );
-      return;
-    }
-    myCoins = myCoins - cost;
-    chats.add("Me ne $name Gift bheja $emoji");
-    setState(() {});
-    await _save();
-  }
-
+  // FIX - Seat pe baithe ho to teri Profile wali DP aayegi, khali hai to + dikhega
   Widget _seatWidget(int i) {
-    bool isMe = mySeat == i;
+    bool occupied = seats[i];
     return GestureDetector(
       onTap: () async {
-        if (isMe) {
-          mySeat = -1;
-        } else {
-          mySeat = i;
-        }
-        setState(() {});
+        setState(() => seats[i] = !seats[i]);
         await _save();
       },
       child: Column(
         children: [
-          isMe
-              ? UserDP(size: 52)
-              : const CircleAvatar(
-                  radius: 26,
-                  backgroundColor: Colors.white24,
-                  child: Icon(Icons.person, color: Colors.white),
-                ),
+          Container(
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(color: const Color(0xFFFFD700), shape: BoxShape.circle, border: Border.all(color: Colors.white24)),
+            child: occupied
+                ? UserDP(size: 56)
+                : const CircleAvatar(radius: 28, backgroundColor: Color(0xFF2A1650), child: Icon(Icons.add, color: Colors.white54)),
+          ),
           const SizedBox(height: 4),
-          Text(isMe ? "Tum" : "Seat ${i + 1}", style: const TextStyle(color: Colors.white, fontSize: 12)),
+          Text(occupied ? UserData.name.value : "Khali", style: const TextStyle(color: Colors.white70, fontSize: 11)),
         ],
       ),
     );
@@ -177,12 +123,7 @@ class _RoomPageState extends State<RoomPage> {
         backgroundColor: const Color(0xFF14082A),
         title: Text(widget.title, style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold)),
         actions: [
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: Text("$myCoins Coins", style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold)),
-            ),
-          ),
+          Center(child: Padding(padding: const EdgeInsets.only(right: 8), child: Text("$myCoins Coins", style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold)))),
           IconButton(onPressed: _pickBg, icon: const Icon(Icons.wallpaper, color: Colors.white)),
           IconButton(onPressed: _showGift, icon: const Icon(Icons.card_giftcard, color: Color(0xFFFFD700))),
         ],
@@ -195,23 +136,15 @@ class _RoomPageState extends State<RoomPage> {
             decoration: BoxDecoration(
               color: const Color(0xFF2A1650),
               border: Border.all(color: const Color(0xFFFFD700)),
-              image: roomBg.isNotEmpty
-                  ? DecorationImage(image: FileImage(File(roomBg)), fit: BoxFit.cover)
-                  : null,
+              image: roomBg.isNotEmpty ? DecorationImage(image: FileImage(File(roomBg)), fit: BoxFit.cover) : null,
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 GestureDetector(
                   onTap: _pickDp,
-                  child: CircleAvatar(
-                    radius: 40,
-                    backgroundImage: roomDp.isNotEmpty ? FileImage(File(roomDp)) : null,
-                    backgroundColor: Colors.white,
-                    child: roomDp.isEmpty
-                        ? const Icon(Icons.groups, size: 40, color: Colors.purple)
-                        : null,
-                  ),
+                  // FIX - Upar Room DP ki jagah ab teri Profile wali DP aayegi
+                  child: UserDP(size: 80),
                 ),
                 const SizedBox(height: 8),
                 Text(widget.title, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
@@ -221,15 +154,9 @@ class _RoomPageState extends State<RoomPage> {
           const SizedBox(height: 10),
           const Text("Seats - Seat pe click karo, Profile DP dikhegi", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [_seatWidget(0), _seatWidget(1), _seatWidget(2), _seatWidget(3)],
-          ),
+          Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [_seatWidget(0), _seatWidget(1), _seatWidget(2), _seatWidget(3)]),
           const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [_seatWidget(4), _seatWidget(5), _seatWidget(6), _seatWidget(7)],
-          ),
+          Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [_seatWidget(4), _seatWidget(5), _seatWidget(6), _seatWidget(7)]),
           const SizedBox(height: 10),
           Expanded(
             child: ListView.builder(
@@ -238,10 +165,20 @@ class _RoomPageState extends State<RoomPage> {
               itemBuilder: (ctx, i) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(12)),
-                    child: Text(chats[i], style: const TextStyle(color: Colors.white)),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // FIX - Chat me bhi teri Profile wali DP aayegi
+                      UserDP(size: 30),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(12)),
+                          child: Text(chats[i], style: const TextStyle(color: Colors.white)),
+                        ),
+                      ),
+                    ],
                   ),
                 );
               },
@@ -253,7 +190,7 @@ class _RoomPageState extends State<RoomPage> {
               children: [
                 Expanded(
                   child: TextField(
-                    controller: c,
+                    controller: TextEditingController(),
                     style: const TextStyle(color: Colors.white),
                     decoration: InputDecoration(
                       hintText: "Type karo...",
@@ -262,21 +199,20 @@ class _RoomPageState extends State<RoomPage> {
                       fillColor: Colors.white10,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none),
                     ),
+                    onSubmitted: (v) async {
+                      if (v.trim().isEmpty) return;
+                      setState(() => chats.add("Me: ${v.trim()}"));
+                      await _save();
+                    },
                   ),
                 ),
                 const SizedBox(width: 8),
                 GestureDetector(
                   onTap: () async {
-                    if (c.text.trim().isEmpty) return;
-                    setState(() { chats.add("Me: ${c.text.trim()}"); });
-                    c.clear();
+                    setState(() => chats.add("Me: Hi 👋"));
                     await _save();
                   },
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: const BoxDecoration(color: Color(0xFFFFD700), shape: BoxShape.circle),
-                    child: const Icon(Icons.send, color: Colors.black),
-                  ),
+                  child: Container(padding: const EdgeInsets.all(12), decoration: const BoxDecoration(color: Color(0xFFFFD700), shape: BoxShape.circle), child: const Icon(Icons.send, color: Colors.black)),
                 ),
               ],
             ),
