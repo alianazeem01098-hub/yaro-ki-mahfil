@@ -1,21 +1,37 @@
 name: yaro_ki_mahfil
-description: Yaro Ki Mahfil App
+description: "A new Flutter project."
 publish_to: 'none'
 version: 1.0.0+1
+
 environment:
-  sdk: '>=3.0.0 <4.0.0'
+  sdk: ^3.5.0
+
 dependencies:
   flutter:
     sdk: flutter
+  cupertino_icons: ^1.0.8
+  shared_preferences: ^2.3.3
   image_picker: ^1.1.2
-  shared_preferences: ^2.2.2
-  firebase_core: ^3.8.0
-  zego_uikit_prebuilt_live_audio_room:
-    ^3.16.3
+  http: ^1.2.2
+  google_fonts: ^6.2.1
   animated_emoji: ^3.2.1
+  fluttertoast: ^8.2.8
+  agora_rtc_engine: ^6.5.2
+  zego_uikit_prebuilt_live_audio_room: ^3.17.5
+  zego_uikit_signaling_plugin: ^2.8.0
+  permission_handler: ^11.3.1
+  firebase_core: ^3.15.2
+  firebase_auth: ^5.4.2
+  cloud_firestore: ^5.6.2
+  lottie: ^3.0.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^3.0.0
+  flutter_lints: ^4.0.0
+
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/supercar.json
