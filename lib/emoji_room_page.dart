@@ -14,7 +14,7 @@ class EmojiRoomPage extends StatefulWidget {
 
 class _EmojiRoomPageState extends State<EmojiRoomPage> {
   Map<int, String> seatEmojis = {};
-  String roomDP = "💎";
+  String roomDP = "Yaro Ki Mahfil";
   String roomName = "Yaro Ki Mahfil";
   File? roomDPFile;
   File? roomBGFile;
@@ -25,7 +25,6 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
   bool micOn = true;
   bool isVideoRoom = false;
   bool isLocked = false;
-  int coins = 100;
   int bgIndex = 0;
   late String myUserID;
   late String myUserName;
@@ -35,7 +34,7 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
   List<String> members = ["Aman", "Rahul", "Simran", "Priya", "Vikash", "Neha"];
   List<String> admins = [];
   List<int> giftP = [5, 10, 20, 50, 100, 500];
-  List<String> giftE = ["🌹", "❤️", "🎁", "👑", "💎", "🚀"];
+  List<String> giftE = ["🌹", "💖", "🎁", "👑", "💎", "🚀"];
   List<Map<String, dynamic>> topGifters = [
     {"name": "Aman", "dp": "A", "coins": 1250},
     {"name": "Simran", "dp": "S", "coins": 980},
@@ -48,23 +47,23 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
     {"name": "Simran", "dp": "S", "msg": "Hi, kaise ho sab?"},
     {"name": "Rahul", "dp": "R", "msg": "Room mast lag raha hai"},
   ];
-  List<Map<String, String>?> seats = List.filled(8, null);
+  List<String?> seats = List.filled(8, null);
   List<List<Color>> bgs = [
-    [const Color(0xFF1A0B30), const Color(0xFF1A0B30)],
-    [const Color(0xFF1A0B30), const Color(0xFF0B1D60)],
-    [const Color(0xFF1A0B30), const Color(0xFF5A0B60)],
-    [const Color(0xFF1A0B30), const Color(0xFF0B6040)],
-    [const Color(0xFF1A0B30), const Color(0xFF60400B)],
-    [const Color(0xFF1A0B30), const Color(0xFF600B2A)],
-    [const Color(0xFF1A0B30), const Color(0xFF0B3D60)],
-    [const Color(0xFF1A0B30), const Color(0xFF2A1B30)],
+    [const Color(0xFF1A0B30), const Color(0xFF4A0B60)],
+    [const Color(0xFF0B3D60), const Color(0xFF1A0B30)],
+    [const Color(0xFF600B0B), const Color(0xFF1A0B30)],
+    [const Color(0xFF0B600B), const Color(0xFF1A0B30)],
+    [const Color(0xFF600B4A), const Color(0xFF1A0B30)],
+    [const Color(0xFF0B6060), const Color(0xFF1A0B30)],
+    [const Color(0xFF60600B), const Color(0xFF1A0B30)],
+    [const Color(0xFF2A1A36), const Color(0xFF1A0B30)],
   ];
-  String get myProfileDpPath => UserData.dpFile.value?.path ?? "";
+  String get myProfileDPPath => UserData.dpFile.value?.path ?? "";
 
   @override
   void initState() {
     super.initState();
-    myUserID = "User_${DateTime.now().millisecondsSinceEpoch}";
+    myUserID = "User${DateTime.now().millisecondsSinceEpoch}";
     myUserName = UserData.name.value.isNotEmpty ? UserData.name.value : "Yaar";
     UserData.name.addListener(_onNameChanged);
     UserData.dpFile.addListener(_onDpChanged);
@@ -117,22 +116,23 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
   void sitOnSeat(int index) {
     setState(() {
       for (int i = 0; i < seats.length; i++) {
-        if (seats[i]?["name"] == myUserName) seats[i] = null;
+        if (seats[i] != null && seats[i]!["name"] == myUserName) seats[i] = null;
       }
       if (seats[index] == null) {
-        seats[index] = {"name": myUserName, "dp": myProfileDpPath.isNotEmpty ? myProfileDpPath : "😎", "id": myUserID};
+        seats[index] = {"name": myUserName, "dp": myProfileDPPath.isNotEmpty ? myProfileDPPath : "😎", "id": myUserID};
       }
     });
   }
 
+  // *** YAHI FIX HAI - onPick -> onEmojiSelected ***
   void openEmoji() {
     showModalBottomSheet(
       context: context,
       backgroundColor: const Color(0xFF1A0B30),
       builder: (c) => EmojiBox(
-        onPick: (e) {
+        onEmojiSelected: (e) {
           Navigator.pop(context);
-          int mySeat = seats.indexWhere((s) => s?["name"] == myUserName);
+          int mySeat = seats.indexWhere((s) => s != null && s["name"] == myUserName);
           if (mySeat == -1) mySeat = 0;
           setState(() => seatEmojis[mySeat] = e);
           Future.delayed(const Duration(seconds: 3), () {
@@ -172,9 +172,7 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
             GestureDetector(
               onTap: () {
                 if (msgC.text.trim().isEmpty) return;
-                setState(() {
-                  ibMsgs.add({"name": myUserName, "dp": myProfileDpPath.isNotEmpty ? myProfileDpPath : "😎", "msg": msgC.text.trim()});
-                });
+                setState(() => ibMsgs.add({"name": myUserName, "dp": myProfileDPPath.isNotEmpty ? myProfileDPPath : "😎", "msg": msgC.text.trim()}));
                 Navigator.pop(context);
               },
               child: Container(padding: const EdgeInsets.all(11), decoration: const BoxDecoration(color: Color(0xFFFFD700), shape: BoxShape.circle), child: const Icon(Icons.send, size: 18, color: Colors.black)),
@@ -183,9 +181,7 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
         ),
       ),
     );
-  }
-
-  void openMembers() {
+  }  void openMembers() {
     showModalBottomSheet(
       context: context,
       backgroundColor: const Color(0xFF1A0B30),
@@ -205,18 +201,14 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
                   trailing: GestureDetector(
                     onTap: () {
                       setState(() {
-                        if (admins.contains(m)) {
-                          admins.remove(m);
-                        } else {
-                          admins.add(m);
-                        }
+                        if (admins.contains(m)) { admins.remove(m); } else { admins.add(m); }
                       });
                       setM(() {});
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(color: admins.contains(m) ? Colors.white : const Color(0xFFFFD700), borderRadius: BorderRadius.circular(20)),
-                      child: Text(admins.contains(m) ? "Admin ✓" : "Admin Banao", style: const TextStyle(color: Colors.black, fontSize: 11, fontWeight: FontWeight.bold)),
+                      child: Text(admins.contains(m) ? "Admin" : "Admin Banao", style: const TextStyle(color: Colors.black, fontSize: 11, fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ),
@@ -248,12 +240,7 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
                 decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(14)),
                 child: Row(
                   children: [
-                    Container(
-                      width: 26,
-                      height: 26,
-                      decoration: BoxDecoration(shape: BoxShape.circle, color: i == 0 ? const Color(0xFFFFD700) : Colors.white24),
-                      child: Center(child: Text("${i + 1}", style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 12))),
-                    ),
+                    Container(width: 26, height: 26, decoration: BoxDecoration(shape: BoxShape.circle, color: i == 0 ? const Color(0xFFFFD700) : Colors.white24), child: Center(child: Text("${i + 1}", style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 12)))),
                     const SizedBox(width: 10),
                     CircleAvatar(radius: 18, backgroundColor: const Color(0xFF2A1650), child: Text(sorted[i]["dp"], style: const TextStyle(fontSize: 16, decoration: TextDecoration.none))),
                     const SizedBox(width: 10),
@@ -266,7 +253,9 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
         ),
       ),
     );
-  }  void openSettings() {
+  }
+
+  void openSettings() {
     TextEditingController nameC = TextEditingController(text: roomName);
     showModalBottomSheet(
       context: context,
@@ -300,20 +289,17 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
                   children: [
                     dpWidget(26, 20),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text("Room DP - Gallery se", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                          Text("Apni photo lagao", style: TextStyle(color: Colors.white60, fontSize: 11)),
+                          const Text("Room DP - Gallery se", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                          const Text("Apni photo lagao", style: TextStyle(color: Colors.white60, fontSize: 11)),
                         ],
                       ),
                     ),
                     ElevatedButton(
-                      onPressed: () async {
-                        await pickDP();
-                        setM(() {});
-                      },
+                      onPressed: () async { await pickDP(); setM(() {}); },
                       style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFD700)),
                       child: const Text("Gallery", style: TextStyle(color: Colors.black, fontSize: 12, fontWeight: FontWeight.bold)),
                     ),
@@ -323,30 +309,22 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
                 Row(
                   children: [
                     Container(
-                      width: 52,
-                      height: 52,
-                      decoration: BoxDecoration(
-                        color: Colors.white10,
-                        borderRadius: BorderRadius.circular(12),
-                        image: roomBGFile != null ? DecorationImage(image: FileImage(roomBGFile!), fit: BoxFit.cover) : null,
-                      ),
+                      width: 52, height: 52,
+                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: Colors.white10, image: roomBGFile != null ? DecorationImage(image: FileImage(roomBGFile!), fit: BoxFit.cover) : null),
                       child: roomBGFile == null ? const Icon(Icons.image, color: Colors.white54) : null,
                     ),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text("Room Background - Gallery se", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                          Text("Apni photo lagao - pura dikhega", style: TextStyle(color: Colors.white60, fontSize: 11)),
+                          const Text("Room Background - Gallery se", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                          const Text("Apni photo lagao - pura dikhega", style: TextStyle(color: Colors.white60, fontSize: 11)),
                         ],
                       ),
                     ),
                     ElevatedButton(
-                      onPressed: () async {
-                        await pickBG();
-                        setM(() {});
-                      },
+                      onPressed: () async { await pickBG(); setM(() {}); },
                       style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFD700)),
                       child: const Text("Gallery", style: TextStyle(color: Colors.black, fontSize: 12, fontWeight: FontWeight.bold)),
                     ),
@@ -359,43 +337,20 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
                   children: [
                     for (int i = 0; i < bgs.length; i++)
                       GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            roomBGFile = null;
-                            bgIndex = i;
-                          });
-                          setM(() {});
-                        },
+                        onTap: () { setState(() { roomBGFile = null; bgIndex = i; }); setM(() {}); },
                         child: Container(
-                          margin: const EdgeInsets.only(right: 8),
-                          width: 52,
-                          height: 52,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(colors: bgs[i], begin: Alignment.topLeft, end: Alignment.bottomRight),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: bgIndex == i && roomBGFile == null ? const Color(0xFFFFD700) : Colors.transparent, width: 3),
-                          ),
+                          margin: const EdgeInsets.only(right: 8), width: 52, height: 52,
+                          decoration: BoxDecoration(gradient: LinearGradient(colors: bgs[i], begin: Alignment.topLeft, end: Alignment.bottomRight), borderRadius: BorderRadius.circular(14), border: Border.all(color: bgIndex == i && roomBGFile == null ? const Color(0xFFFFD700) : Colors.transparent, width: 3)),
                         ),
                       ),
                   ],
                 ),
                 const SizedBox(height: 14),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text("Video Room", style: TextStyle(color: Colors.white)),
-                    Switch(value: isVideoRoom, activeColor: const Color(0xFFFFD700), onChanged: (v) { setState(() { isVideoRoom = v; }); setM(() {}); }),
-                  ],
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text("Room Locked", style: TextStyle(color: Colors.white)),
-                    Switch(value: isLocked, activeColor: const Color(0xFFFFD700), onChanged: (v) { setState(() { isLocked = v; }); setM(() {}); }),
-                  ],
-                ),
+                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [const Text("Video Room", style: TextStyle(color: Colors.white)), Switch(value: isVideoRoom, activeColor: const Color(0xFFFFD700), onChanged: (v) { setState(() => isVideoRoom = v); setM(() {}); })]),
+                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [const Text("Room Locked", style: TextStyle(color: Colors.white)), Switch(value: isLocked, activeColor: const Color(0xFFFFD700), onChanged: (v) { setState(() => isLocked = v); setM(() {}); })]),
                 const SizedBox(height: 8),
                 const Text("Room Block", style: TextStyle(color: Colors.white70, fontSize: 12)),
+                const SizedBox(height: 8),
                 for (var m in members)
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -403,13 +358,7 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
                       Text(m, style: const TextStyle(color: Colors.white)),
                       TextButton(
                         onPressed: () {
-                          setState(() {
-                            if (blocked.contains(m)) {
-                              blocked.remove(m);
-                            } else {
-                              blocked.add(m);
-                            }
-                          });
+                          setState(() { if (blocked.contains(m)) { blocked.remove(m); } else { blocked.add(m); } });
                           setM(() {});
                         },
                         child: Text(blocked.contains(m) ? "Unblock" : "Block", style: const TextStyle(color: Color(0xFFFFD700))),
@@ -420,12 +369,7 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: () {
-                      setState(() {
-                        if (nameC.text.trim().isNotEmpty) roomName = nameC.text.trim();
-                      });
-                      Navigator.pop(context);
-                    },
+                    onPressed: () { if (nameC.text.trim().isNotEmpty) roomName = nameC.text.trim(); Navigator.pop(context); },
                     style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFD700)),
                     child: const Text("Save Karo", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
                   ),
@@ -448,7 +392,7 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
           padding: const EdgeInsets.all(12),
           child: Column(
             children: [
-              Text("Coins 🪙 $coins", style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold)),
+              const Text("🪙 Coins", style: TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold)),
               Expanded(
                 child: GridView.builder(
                   padding: const EdgeInsets.all(12),
@@ -456,24 +400,10 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
                   itemCount: giftE.length,
                   itemBuilder: (c, i) => GestureDetector(
                     onTap: () {
-                      setState(() {
-                        if (coins >= giftP[i]) {
-                          coins -= giftP[i];
-                          topGifters[0]["coins"] = (topGifters[0]["coins"] as int) + giftP[i];
-                          Navigator.pop(context);
-                        }
-                      });
+                      setState(() { coins -= giftP[i]; if (coins < 0) coins = 0; topGifters[0]["coins"] = (topGifters[0]["coins"] as int) + giftP[i]; });
+                      Navigator.pop(context);
                     },
-                    child: Container(
-                      decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(14)),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(giftE[i], style: const TextStyle(fontSize: 30, decoration: TextDecoration.none)),
-                          Text("🪙 ${giftP[i]}", style: const TextStyle(color: Color(0xFFFFD700), fontSize: 11, fontWeight: FontWeight.bold, decoration: TextDecoration.none)),
-                        ],
-                      ),
-                    ),
+                    child: Container(decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(14)), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text(giftE[i], style: const TextStyle(fontSize: 30, decoration: TextDecoration.none)), Text("🪙 ${giftP[i]}", style: const TextStyle(color: Color(0xFFFFD700), fontSize: 11, fontWeight: FontWeight.bold, decoration: TextDecoration.none)) ])),
                   ),
                 ),
               ),
@@ -482,9 +412,7 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
         ),
       ),
     );
-  }
-
-  void openPK() {
+  }  void openPK() {
     showModalBottomSheet(
       context: context,
       backgroundColor: const Color(0xFF1A0B30),
@@ -502,25 +430,13 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
                     GestureDetector(
                       onTap: () {
                         Navigator.pop(context);
-                        setState(() {
-                          pkOn = true;
-                          pkSec = m * 60;
-                        });
+                        setState(() { pkOn = true; pkSec = m * 60; });
                         pkTimer?.cancel();
                         pkTimer = Timer.periodic(const Duration(seconds: 1), (t) {
-                          if (pkSec <= 0) {
-                            t.cancel();
-                            if (mounted) setState(() { pkOn = false; });
-                          } else {
-                            if (mounted) setState(() { pkSec--; });
-                          }
+                          if (pkSec <= 0) { pkTimer?.cancel(); if (mounted) setState(() => pkOn = false); } else { if (mounted) setState(() => pkSec--); }
                         });
                       },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                        decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(14)),
-                        child: Center(child: Text("$m Minute PK", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
-                      ),
+                      child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12), decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(14)), child: Center(child: Text("$m Minute PK", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)))),
                     ),
                 ],
               ),
@@ -538,21 +454,19 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
         onTap: onTap,
         child: Column(
           children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: active ? const Color(0xFFFFD700) : Colors.black54, shape: BoxShape.circle),
-              child: Text(icon, style: const TextStyle(fontSize: 18, decoration: TextDecoration.none)),
-            ),
+            Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: active ? const Color(0xFFFFD700) : Colors.black54, shape: BoxShape.circle), child: Text(icon, style: const TextStyle(fontSize: 18, decoration: TextDecoration.none))),
             const SizedBox(height: 3),
             Text(label, style: const TextStyle(color: Colors.white, fontSize: 10, decoration: TextDecoration.none)),
           ],
         ),
       ),
     );
-  }  Widget seatBox(int index) {
+  }
+
+  Widget seatBox(int index) {
     var s = seats[index];
     bool isEmpty = s == null;
-    bool isMe = s?["name"] == myUserName;
+    bool isMe = s != null && s["name"] == myUserName;
     return GestureDetector(
       onTap: () => sitOnSeat(index),
       child: Stack(
@@ -562,41 +476,18 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 62,
-                height: 62,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: isEmpty ? Colors.white24 : Colors.transparent,
-                  border: Border.all(color: Colors.white60, width: 1.5),
-                ),
-                child: Center(
-                  child: isEmpty
-                      ? const Text("+", style: TextStyle(fontSize: 26, decoration: TextDecoration.none))
-                      : isMe
-                          ? UserDP(size: 58)
-                          : CircleAvatar(
-                              radius: 28,
-                              backgroundColor: const Color(0xFFFFD700),
-                              child: Text(s!["dp"]!.length > 2 ? s["dp"]![0] : s["dp"]!, style: const TextStyle(fontSize: 26, decoration: TextDecoration.none)),
-                            ),
-                ),
+                width: 62, height: 62,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: isEmpty ? Colors.white24 : Colors.transparent, border: Border.all(color: isMe ? Colors.white : Colors.white60, width: 1.5)),
+                child: Center(child: isEmpty ? const Text("+", style: TextStyle(fontSize: 26, decoration: TextDecoration.none)) : isMe ? UserDP(size: 58) : CircleAvatar(radius: 28, backgroundColor: const Color(0xFFFFD700), child: Text(s["dp"].length > 2 ? s["dp"][0] : s["dp"], style: const TextStyle(fontSize: 26, decoration: TextDecoration.none)))),
               ),
               const SizedBox(height: 4),
-              Text(
-                isEmpty ? "" : s!["name"]!,
-                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, decoration: TextDecoration.none, shadows: [Shadow(color: Colors.black, blurRadius: 6)]),
-              ),
+              Text(isEmpty ? "" : s["name"], style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, decoration: TextDecoration.none, shadows: [Shadow(color: Colors.black, blurRadius: 6)])),
             ],
           ),
           if (seatEmojis.containsKey(index))
             Positioned(
-              top: -28,
-              right: -8,
-              child: Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(color: Colors.black54, shape: BoxShape.circle, border: Border.all(color: const Color(0xFFFFD700), width: 1.5)),
-                child: Text(seatEmojis[index]!, style: const TextStyle(fontSize: 38, decoration: TextDecoration.none)),
-              ),
+              top: -28, right: 0,
+              child: Container(padding: const EdgeInsets.all(6), decoration: BoxDecoration(color: Colors.black54, shape: BoxShape.circle, border: Border.all(color: const Color(0xFFFFD700), width: 1.5)), child: Text(seatEmojis[index]!, style: const TextStyle(fontSize: 38, decoration: TextDecoration.none))),
             ),
         ],
       ),
@@ -610,88 +501,34 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
       backgroundColor: Colors.transparent,
       body: Stack(
         children: [
-          if (roomBGFile != null)
-            Positioned.fill(child: Image.file(roomBGFile!, fit: BoxFit.cover))
-          else
-            Positioned.fill(child: Container(decoration: BoxDecoration(gradient: LinearGradient(colors: bgs[bgIndex], begin: Alignment.topCenter, end: Alignment.bottomCenter)))),
+          if (roomBGFile != null) Positioned.fill(child: Image.file(roomBGFile!, fit: BoxFit.cover)),
+          Container(decoration: BoxDecoration(gradient: LinearGradient(colors: bgs[bgIndex], begin: Alignment.topCenter, end: Alignment.bottomCenter))),
           Positioned(
-            top: 110,
-            left: 16,
-            right: 16,
-            child: GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 0.85),
-              itemCount: 8,
-              itemBuilder: (c, i) => seatBox(i),
-            ),
-          ),
-          Positioned(
-            top: 45,
-            left: 12,
-            right: 12,
+            top: 45, left: 12, right: 12,
             child: Row(
               children: [
-                GestureDetector(
-                  onTap: openMembers,
-                  child: Container(padding: const EdgeInsets.all(2), decoration: const BoxDecoration(color: Color(0xFFFFD700), shape: BoxShape.circle), child: dpWidget(22, 22)),
-                ),
+                GestureDetector(onTap: openMembers, child: Container(padding: const EdgeInsets.all(2), decoration: const BoxDecoration(color: Color(0xFFFFD700), shape: BoxShape.circle), child: dpWidget(22, 22))),
                 const SizedBox(width: 8),
-                Expanded(
-                  child: Text(roomName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 17, decoration: TextDecoration.none, shadows: [Shadow(color: Colors.black, blurRadius: 6)])),
-                ),
+                Expanded(child: Text(roomName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 17, decoration: TextDecoration.none, shadows: [Shadow(color: Colors.black, blurRadius: 6)]))),
                 GestureDetector(
                   onTap: openGiftList,
-                  child: Row(
-                    children: [
-                      for (int i = 0; i < 3; i++)
-                        Container(
-                          margin: EdgeInsets.only(left: i == 0 ? 0 : 2),
-                          padding: const EdgeInsets.all(1.5),
-                          decoration: BoxDecoration(shape: BoxShape.circle, color: i == 0 ? const Color(0xFFFFD700) : Colors.white),
-                          child: CircleAvatar(radius: 11, backgroundColor: const Color(0xFF2A1650), child: Text(topGifters[i]["dp"], style: const TextStyle(fontSize: 11, decoration: TextDecoration.none))),
-                        ),
-                    ],
-                  ),
+                  child: Row(children: [for (int i = 0; i < 3; i++) Container(margin: EdgeInsets.only(left: i == 0 ? 0 : 2), padding: const EdgeInsets.all(5), decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFFFD700)), child: Text(topGifters[i]["dp"], style: const TextStyle(fontSize: 11, decoration: TextDecoration.none)))]),
                 ),
                 const SizedBox(width: 6),
-                GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      isFollowed = !isFollowed;
-                    });
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.all(7),
-                    decoration: BoxDecoration(color: isFollowed ? Colors.white : const Color(0xFFFFD700), shape: BoxShape.circle),
-                    child: Icon(isFollowed ? Icons.check : Icons.add, size: 14, color: Colors.black),
-                  ),
-                ),
+                GestureDetector(onTap: () => setState(() => isFollowed = !isFollowed), child: Container(padding: const EdgeInsets.all(7), decoration: BoxDecoration(color: isFollowed ? Colors.white : const Color(0xFFFFD700), shape: BoxShape.circle), child: Icon(isFollowed ? Icons.check : Icons.add, size: 14, color: Colors.black))),
                 const SizedBox(width: 6),
-                GestureDetector(
-                  onTap: openSettings,
-                  child: Container(padding: const EdgeInsets.all(7), decoration: BoxDecoration(color: Colors.black54, shape: BoxShape.circle), child: const Icon(Icons.settings, size: 16, color: Colors.white)),
-                ),
+                GestureDetector(onTap: openSettings, child: Container(padding: const EdgeInsets.all(7), decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle), child: const Icon(Icons.settings, size: 16, color: Colors.white))),
               ],
             ),
           ),
           if (pkOn)
-            Positioned(
-              top: 95,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                  decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(20)),
-                  child: Text("PK ${pkSec ~/ 60}:${(pkSec % 60).toString().padLeft(2, '0')}", style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold, decoration: TextDecoration.none)),
-                ),
-              ),
-            ),
+            Positioned(top: 95, left: 0, right: 0, child: Center(child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6), decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(20)), child: Text("PK ${pkSec ~/ 60}:${(pkSec % 60).toString().padLeft(2, '0')}", style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold, decoration: TextDecoration.none))))),
           Positioned(
-            left: 12,
-            right: 12,
-            bottom: 130,
+            top: 110, left: 12, right: 12, bottom: 130,
+            child: GridView.builder(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 0.85), itemCount: 8, itemBuilder: (c, i) => seatBox(i)),
+          ),
+          Positioned(
+            left: 12, right: 12, bottom: 130,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -701,27 +538,10 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        m["name"] == myUserName
-                            ? UserDP(size: 26)
-                            : CircleAvatar(
-                                radius: 13,
-                                backgroundColor: const Color(0xFFFFD700),
-                                child: Text(m["dp"]!.length > 2 ? m["dp"]![0] : m["dp"]!, style: const TextStyle(fontSize: 11, decoration: TextDecoration.none)),
-                              ),
+                        m["name"] == myUserName ? UserDP(size: 26) : CircleAvatar(radius: 13, backgroundColor: const Color(0xFFFFD700), child: Text(m["dp"]!.length > 2 ? m["dp"]![0] : m["dp"]!, style: const TextStyle(fontSize: 11, decoration: TextDecoration.none))),
                         const SizedBox(width: 6),
                         Flexible(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                            decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(14)),
-                            child: Text.rich(
-                              TextSpan(
-                                children: [
-                                  TextSpan(text: m['name'].toString() + ": ", style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold, fontSize: 12)),
-                                  TextSpan(text: m['msg'].toString(), style: const TextStyle(color: Colors.white, fontSize: 12)),
-                                ],
-                              ),
-                            ),
-                          ),
+                          child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(14)), child: Text.rich(TextSpan(children: [TextSpan(text: "${m["name"]}: ", style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold, fontSize: 12)), TextSpan(text: m["msg"].toString(), style: const TextStyle(color: Colors.white, fontSize: 12))]))),
                         ),
                       ],
                     ),
@@ -730,118 +550,27 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
             ),
           ),
           Positioned(
-            left: 12,
-            right: 12,
-            bottom: 78,
-            child: Row(
-              children: [
-                dpWidget(16, 14),
-                const SizedBox(width: 8),
-                Expanded(child: Text(roomName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13, decoration: TextDecoration.none, shadows: [Shadow(color: Colors.black, blurRadius: 6)]))),
-                const Text("❤️ 128", style: TextStyle(color: Colors.white, fontSize: 12, decoration: TextDecoration.none)),
-              ],
-            ),
+            left: 12, right: 12, bottom: 78,
+            child: Row(children: [const Icon(Icons.remove_red_eye, size: 16, color: Colors.white), const SizedBox(width: 8), Text(roomName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13, decoration: TextDecoration.none, shadows: [Shadow(color: Colors.black, blurRadius: 6)])), const Spacer(), const Text("❤️ 128", style: TextStyle(color: Colors.white, fontSize: 12, decoration: TextDecoration.none))]),
           ),
           Positioned(
-            left: 12,
-            right: 12,
-            bottom: 18,
-            child: Row(
-              children: [
-                btn("💬", "IB", openIB),
-                btn("😍", "Emoji", openEmoji),
-                btn("🎁", "Gift", openGift),
-                btn("⚔️", "PK", openPK, active: pkOn),
-                btn(micOn ? "🎤" : "🔇", micOn ? "Mic On" : "Mic Off", () {
-                  setState(() {
-                    micOn = !micOn;
-                  });
-                }, active: micOn),
-                btn(isVideoRoom ? "📹" : "🎙️", isVideoRoom ? "Video" : "Audio", () {
-                  setState(() {
-                    isVideoRoom = !isVideoRoom;
-                  });
-                }),
-              ],
-            ),
+            left: 12, right: 12, bottom: 18,
+            child: Row(children: [btn("💬", "IB", openIB), btn("😀", "Emoji", openEmoji), btn("🎁", "Gift", openGift), btn("⚔️", "PK", openPK, active: pkOn), btn(micOn ? "🎙️" : "🔇", micOn ? "Mic On" : "Mic Off", () => setState(() => micOn = !micOn)), btn(isVideoRoom ? "📹" : "🎧", isVideoRoom ? "Video" : "Audio", () => setState(() => isVideoRoom = !isVideoRoom))]),
           ),
           if (showEntry)
             Positioned.fill(
               child: GestureDetector(
                 onTap: () => setState(() => showEntry = false),
                 child: Container(
-                  color: Colors.transparent,
+                  color: Colors.black54,
                   child: Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        if (entryType == "normal")
-                          Column(
-                            children: [
-                              UserDP(size: 90),
-                              const SizedBox(height: 12),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
-                                decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(30)),
-                                child: Text("Welcome  •  " + myUserName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16, decoration: TextDecoration.none)),
-                              ),
-                            ],
-                          ),
-                        if (entryType == "vip")
-                          Column(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(4),
-                                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Color(0xFFFFD700), width: 3), boxShadow: [BoxShadow(color: Color(0xFFFFD700), blurRadius: 30, spreadRadius: 8)]),
-                                child: UserDP(size: 95),
-                              ),
-                              const SizedBox(height: 12),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 9),
-                                decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFFFD700), Color(0xFFFF8C00)]), borderRadius: BorderRadius.circular(30)),
-                                child: Text("VIP ENTRY  •  " + myUserName, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 16, decoration: TextDecoration.none)),
-                              ),
-                              const SizedBox(height: 8),
-                              const Text("✨ Golden Light Entry ✨", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14, decoration: TextDecoration.none, shadows: [Shadow(color: Colors.black, blurRadius: 10)])),
-                            ],
-                          ),
-                        if (entryType == "svip")
-                          Column(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(5),
-                                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Color(0xFFFF0000), width: 3), boxShadow: [BoxShadow(color: Colors.red, blurRadius: 40, spreadRadius: 12), BoxShadow(color: Color(0xFFFFD700), blurRadius: 30, spreadRadius: 6)]),
-                                child: UserDP(size: 100),
-                              ),
-                              const SizedBox(height: 12),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 10),
-                                decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFFF0000), Color(0xFFFFD700)]), borderRadius: BorderRadius.circular(30)),
-                                child: Text("SVIP ENTRY  •  " + myUserName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 17, decoration: TextDecoration.none)),
-                              ),
-                              const SizedBox(height: 8),
-                              const Text("🔥 Fire Entry 🔥", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15, decoration: TextDecoration.none, shadows: [Shadow(color: Colors.black, blurRadius: 10)])),
-                            ],
-                          ),
-                        if (entryType == "king")
-                          Column(
-                            children: [
-                              const Text("👑", style: TextStyle(fontSize: 60, decoration: TextDecoration.none, shadows: [Shadow(color: Color(0xFFFFD700), blurRadius: 20)])),
-                              Container(
-                                padding: const EdgeInsets.all(5),
-                                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Color(0xFFFFD700), width: 4), boxShadow: [BoxShadow(color: Color(0xFFFFD700), blurRadius: 50, spreadRadius: 15)]),
-                                child: UserDP(size: 105),
-                              ),
-                              const SizedBox(height: 12),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
-                                decoration: BoxDecoration(color: const Color(0xFFFFD700), borderRadius: BorderRadius.circular(30), boxShadow: [BoxShadow(color: Color(0xFFFFD700), blurRadius: 25)]),
-                                child: Text("KING ENTRY  •  " + myUserName, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 18, decoration: TextDecoration.none)),
-                              ),
-                              const SizedBox(height: 8),
-                              const Text("👑 King Aaya Hai 👑", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15, decoration: TextDecoration.none, shadows: [Shadow(color: Colors.black, blurRadius: 10)])),
-                            ],
-                          ),
+                        if (entryType == "normal") Column(children: [UserDP(size: 90), const SizedBox(height: 12), Container(padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8), decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(30)), child: Text("Welcome $myUserName", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16, decoration: TextDecoration.none)))]),
+                        if (entryType == "vip") Column(children: [Container(padding: const EdgeInsets.all(4), decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0xFFFFD700), width: 3), boxShadow: [const BoxShadow(color: Color(0xFFFFD700), blurRadius: 30, spreadRadius: 8)]), child: UserDP(size: 95)), const SizedBox(height: 12), Container(padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 9), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFFFD700), Color(0xFFFFC000)]), borderRadius: BorderRadius.circular(30)), child: Text("VIP ENTRY $myUserName", style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 16, decoration: TextDecoration.none))), const SizedBox(height: 8), const Text("✨ Golden Light Entry ✨", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14, decoration: TextDecoration.none, shadows: [Shadow(color: Colors.black, blurRadius: 10)]))]),
+                        if (entryType == "svip") Column(children: [Container(padding: const EdgeInsets.all(5), decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0xFFFF0000), width: 3), boxShadow: [const BoxShadow(color: Colors.red, blurRadius: 40, spreadRadius: 12), const BoxShadow(color: Color(0xFFFFD700), blurRadius: 30, spreadRadius: 6)]), child: UserDP(size: 100)), const SizedBox(height: 12), Container(padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 10), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFFF0000), Color(0xFFFFD700)]), borderRadius: BorderRadius.circular(30)), child: Text("SVIP ENTRY $myUserName", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 17, decoration: TextDecoration.none))), const SizedBox(height: 8), const Text("🔥 Fire Entry 🔥", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15, decoration: TextDecoration.none, shadows: [Shadow(color: Colors.black, blurRadius: 10)]))]),
+                        if (entryType == "king") Column(children: [Container(padding: const EdgeInsets.all(5), decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0xFFFFD700), width: 4), boxShadow: [const BoxShadow(color: Color(0xFFFFD700), blurRadius: 50, spreadRadius: 10)]), child: UserDP(size: 105)), const SizedBox(height: 12), Container(padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 10), decoration: BoxDecoration(color: const Color(0xFFFFD700), borderRadius: BorderRadius.circular(30), boxShadow: [const BoxShadow(color: Color(0xFFFFD700), blurRadius: 20)]), child: Text("KING ENTRY $myUserName", style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 18, decoration: TextDecoration.none))), const SizedBox(height: 8), const Text("👑 King Aaya Hai 👑", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15, decoration: TextDecoration.none, shadows: [Shadow(color: Colors.black, blurRadius: 10)]))]),
                       ],
                     ),
                   ),
