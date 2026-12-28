@@ -18,6 +18,10 @@ class _FamilyPageState extends State<FamilyPage> {
     {"name": "Dost Family", "dp": "", "members": <String>["Yaar"]},
   ];
 
+  // FIX 1 - Meri Family ka naam - isi se + button gayab hoga
+  String myFamilyName = "";
+  String joinedFamily = "";
+
   @override
   void initState() {
     super.initState();
@@ -26,25 +30,30 @@ class _FamilyPageState extends State<FamilyPage> {
 
   Future<void> _load() async {
     final p = await SharedPreferences.getInstance();
-    familyDp1 = p.getString("family_dp_1") ?? "";
-    familyDp2 = p.getString("family_dp_2") ?? "";
-    String saved = p.getString("all_families") ?? "";
-    if (saved.isNotEmpty) {
-      try {
+    try {
+      familyDp1 = p.getString("family_dp1") ?? "";
+      familyDp2 = p.getString("family_dp2") ?? "";
+      String? saved = p.getString("all_families");
+      if (saved != null && saved.isNotEmpty) {
         List decoded = jsonDecode(saved);
         families = decoded.map((e) => {"name": e["name"], "dp": e["dp"], "members": List<String>.from(e["members"])}).toList();
-        if (families.isNotEmpty) familyDp1 = families[0]["dp"];
-        if (families.length > 1) familyDp2 = families[1]["dp"];
-      } catch (_) {}
-    }
+      }
+      if (families.isNotEmpty) familyDp1 = families[0]["dp"];
+      if (families.length > 1) familyDp2 = families[1]["dp"];
+    } catch (_) {}
+    // FIX - Meri / Join wali Family wapas lao
+    myFamilyName = p.getString("my_family_name") ?? "";
+    joinedFamily = p.getString("joined_family") ?? "";
     if (mounted) setState(() {});
   }
 
   Future<void> _save() async {
     final p = await SharedPreferences.getInstance();
     await p.setString("all_families", jsonEncode(families));
-    if (families.isNotEmpty) await p.setString("family_dp_1", families[0]["dp"]);
-    if (families.length > 1) await p.setString("family_dp_2", families[1]["dp"]);
+    if (families.isNotEmpty) await p.setString("family_dp1", families[0]["dp"]);
+    if (families.length > 1) await p.setString("family_dp2", families[1]["dp"]);
+    await p.setString("my_family_name", myFamilyName);
+    await p.setString("joined_family", joinedFamily);
   }
 
   Future<void> _pickDpForFamily(int index) async {
@@ -61,9 +70,9 @@ class _FamilyPageState extends State<FamilyPage> {
     File? dpFile;
     showDialog(
       context: context,
-      builder: (_) => StatefulBuilder(
+      builder: (context) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          backgroundColor: const Color(0xFF1A0B30),
+          backgroundColor: const Color(0xFF1A0B38),
           title: const Text("Nayi Family Banao", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -85,7 +94,7 @@ class _FamilyPageState extends State<FamilyPage> {
                 controller: nameC,
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
-                  hintText: "Family ka naam likho",
+                  hintText: "Family ka naam likho...",
                   hintStyle: const TextStyle(color: Colors.white38),
                   filled: true,
                   fillColor: Colors.white10,
@@ -101,9 +110,13 @@ class _FamilyPageState extends State<FamilyPage> {
                 if (nameC.text.trim().isEmpty) return;
                 setState(() {
                   families.add({"name": nameC.text.trim(), "dp": dpFile?.path ?? "", "members": <String>["Yaar"]});
+                  // FIX - Apni Family ban gayi - ab + button gayab ho jayega
+                  myFamilyName = nameC.text.trim();
+                  joinedFamily = "";
                 });
                 await _save();
                 Navigator.pop(context);
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Mubarak ho! Teri Family ban gayi 🎉")));
               },
               style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFD700)),
               child: const Text("Banao", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
@@ -114,70 +127,104 @@ class _FamilyPageState extends State<FamilyPage> {
     );
   }
 
+  // FIX 2 - Kisi aur ki Family Join karo
+  Future<void> _joinFamily(int index) async {
+    String name = families[index]["name"];
+    if (name == myFamilyName) return;
+    if (myFamilyName.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Teri apni Family hai - dusri Join nahi kar sakta")));
+      return;
+    }
+    setState(() {
+      joinedFamily = name;
+      List<String> mem = List<String>.from(families[index]["members"]);
+      if (!mem.contains("Tum")) mem.add("Tum");
+      families[index]["members"] = mem;
+    });
+    await _save();
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Tu $name me Join ho gaya ✅")));
+  }
+
+  Future<void> _leaveFamily(int index) async {
+    String name = families[index]["name"];
+    setState(() {
+      joinedFamily = "";
+      List<String> mem = List<String>.from(families[index]["members"]);
+      mem.remove("Tum");
+      families[index]["members"] = mem;
+    });
+    await _save();
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("$name se nikal gaya")));
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Agar meri Family hai to + button mat dikhao
+    bool showCreateBtn = myFamilyName.isEmpty;
     return Scaffold(
       backgroundColor: const Color(0xFF14082A),
       appBar: AppBar(
         backgroundColor: const Color(0xFF14082A),
         title: const Text("Royal Family", style: TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold)),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: GestureDetector(
-              onTap: _createFamily,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(color: const Color(0xFFFFD700), borderRadius: BorderRadius.circular(20)),
-                child: const Text("+ Family Banao", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 12)),
+          if (showCreateBtn)
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: GestureDetector(
+                onTap: _createFamily,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(color: const Color(0xFFFFD700), borderRadius: BorderRadius.circular(20)),
+                  child: const Text("+ Family Banao", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 12)),
+                ),
               ),
             ),
-          ),
         ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          for (int i = 0; i < families.length; i++) ...[
-            _familyCard(
-              families[i]["name"],
-              "${(families[i]["members"] as List).length} Members",
-              families[i]["dp"],
-              () => _pickDpForFamily(i),
-              () async {
-                await Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => FamilyDetailPage(
-                      name: families[i]["name"],
-                      dp: families[i]["dp"],
-                      members: List<String>.from(families[i]["members"]),
-                      onAddMember: (m) async {
-                        setState(() {
-                          (families[i]["members"] as List).add(m);
-                        });
-                        await _save();
-                      },
-                    ),
-                  ),
-                );
-                setState(() {});
-              },
+          if (myFamilyName.isNotEmpty)
+            Container(
+              padding: const EdgeInsets.all(14),
+              margin: const EdgeInsets.only(bottom: 12),
+              decoration: BoxDecoration(color: const Color(0xFFFFD700), borderRadius: BorderRadius.circular(14)),
+              child: Text("👑 Teri Family: $myFamilyName — Tu Owner hai", style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
             ),
+          if (joinedFamily.isNotEmpty)
+            Container(
+              padding: const EdgeInsets.all(14),
+              margin: const EdgeInsets.only(bottom: 12),
+              decoration: BoxDecoration(color: Colors.green, borderRadius: BorderRadius.circular(14)),
+              child: Text("✅ Tu Join hai: $joinedFamily me", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            ),
+          for (int i = 0; i < families.length; i++) ...[
+            _familyCard(families[i]["name"], "${(families[i]["members"] as List).length} Members", families[i]["dp"], () async {
+              await _pickDpForFamily(i);
+            }, () async {
+              await Navigator.push(context, MaterialPageRoute(builder: (context) => FamilyDetailPage(name: families[i]["name"], dp: families[i]["dp"], members: List<String>.from(families[i]["members"]), onAddMember: (m) async {
+                setState(() {
+                  (families[i]["members"] as List).add(m);
+                });
+                await _save();
+              })));
+              setState(() {});
+            }, i),
             const SizedBox(height: 12),
           ],
+          const SizedBox(height: 12),
           const Text("Family DP badalne ke liye DP pe click karo, Gallery se lagegi", style: TextStyle(color: Colors.white70)),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _createFamily,
-        backgroundColor: const Color(0xFFFFD700),
-        child: const Icon(Icons.add, color: Colors.black),
-      ),
+      floatingActionButton: showCreateBtn
+          ? FloatingActionButton(onPressed: _createFamily, backgroundColor: const Color(0xFFFFD700), child: const Icon(Icons.add, color: Colors.black))
+          : null,
     );
   }
 
-  Widget _familyCard(String name, String members, String dp, VoidCallback onTap, VoidCallback onCardTap) {
+  Widget _familyCard(String name, String members, String dp, VoidCallback onDpTap, VoidCallback onCardTap, int index) {
+    bool isMine = name == myFamilyName;
+    bool isJoined = name == joinedFamily;
     return GestureDetector(
       onTap: onCardTap,
       child: Container(
@@ -186,7 +233,7 @@ class _FamilyPageState extends State<FamilyPage> {
         child: Row(
           children: [
             GestureDetector(
-              onTap: onTap,
+              onTap: onDpTap,
               child: CircleAvatar(
                 radius: 30,
                 backgroundImage: dp.isNotEmpty ? FileImage(File(dp)) : null,
@@ -204,6 +251,20 @@ class _FamilyPageState extends State<FamilyPage> {
                 ],
               ),
             ),
+            // Join / Owner / Leave button - Card ke andar
+            if (isMine)
+              Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), decoration: BoxDecoration(color: const Color(0xFFFFD700), borderRadius: BorderRadius.circular(20)), child: const Text("Owner", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)))
+            else if (isJoined)
+              GestureDetector(
+                onTap: () => _leaveFamily(index),
+                child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(20)), child: const Text("Leave", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
+              )
+            else
+              GestureDetector(
+                onTap: () => _joinFamily(index),
+                child: Container(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), decoration: BoxDecoration(color: Colors.green, borderRadius: BorderRadius.circular(20)), child: const Text("Join", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
+              ),
+            const SizedBox(width: 6),
             const Icon(Icons.arrow_forward_ios, color: Colors.white54, size: 16),
           ],
         ),
@@ -225,7 +286,6 @@ class FamilyDetailPage extends StatefulWidget {
 class _FamilyDetailPageState extends State<FamilyDetailPage> {
   late List<String> members;
   TextEditingController msgC = TextEditingController();
-  // Fake chat hata diya - ab khali hai, jo likhega wahi aayega
   List<Map<String, String>> chats = [];
   List<String> online = [];
   String selectedTab = "chat";
@@ -234,7 +294,7 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
   void initState() {
     super.initState();
     members = List.from(widget.members);
-    // Online me sirf Real wale - jo Join karenge wahi aayenge
+    // Online me sirf Real wale jo Join karenge wahi aayenge
     online = List.from(members);
   }
 
@@ -243,7 +303,7 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF1A0B30),
+      backgroundColor: const Color(0xFF1A0B38),
       builder: (c) => StatefulBuilder(
         builder: (c, setM) => Padding(
           padding: EdgeInsets.only(left: 16, right: 16, top: 16, bottom: MediaQuery.of(c).viewInsets.bottom + 16),
@@ -274,32 +334,22 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
                       child: TextField(
                         controller: memC,
                         style: const TextStyle(color: Colors.white),
-                        decoration: InputDecoration(
-                          hintText: "Join karne wale ka naam...",
-                          hintStyle: const TextStyle(color: Colors.white38),
-                          filled: true,
-                          fillColor: Colors.white10,
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none),
-                        ),
+                        decoration: InputDecoration(hintText: "Join karne wale ka naam...", hintStyle: const TextStyle(color: Colors.white38), filled: true, fillColor: Colors.white10, border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none)),
                       ),
                     ),
                     const SizedBox(width: 8),
                     GestureDetector(
                       onTap: () {
                         if (memC.text.trim().isEmpty) return;
-                        setState(() {
+                        setM(() {
                           members.add(memC.text.trim());
                           if (!online.contains(memC.text.trim())) online.add(memC.text.trim());
                         });
+                        setState(() {});
                         widget.onAddMember(memC.text.trim());
-                        setM(() {});
                         memC.clear();
                       },
-                      child: Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: const BoxDecoration(color: Color(0xFFFFD700), shape: BoxShape.circle),
-                        child: const Icon(Icons.add, color: Colors.black),
-                      ),
+                      child: Container(padding: const EdgeInsets.all(12), decoration: const BoxDecoration(color: Color(0xFFFFD700), shape: BoxShape.circle), child: const Icon(Icons.add, color: Colors.black)),
                     ),
                   ],
                 ),
@@ -315,20 +365,20 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
     final img = await ImagePicker().pickImage(source: ImageSource.gallery);
     if (img == null) return;
     setState(() {
-      chats.add({"name": "Yaar", "dp": "😎", "msg": "📸 Photo bheji"});
+      chats.add({"name": "Yaar", "dp": "🖼️", "msg": "Photo bheji"});
     });
   }
 
   void _openTask() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A0B30),
-      builder: (c) => const Padding(
-        padding: EdgeInsets.all(20),
+      backgroundColor: const Color(0xFF1A0B38),
+      builder: (c) => Padding(
+        padding: const EdgeInsets.all(20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+          children: const [
             Text("Family Task", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
             SizedBox(height: 10),
             Text("✅ Roz 1 Moment dalo", style: TextStyle(color: Colors.white)),
@@ -345,11 +395,12 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
   void _openMoment() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A0B30),
+      backgroundColor: const Color(0xFF1A0B38),
       builder: (c) => Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text("Family Moment", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
             const SizedBox(height: 10),
@@ -360,7 +411,7 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
               child: ElevatedButton(
                 onPressed: () => Navigator.pop(context),
                 style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFD700)),
-                child: const Text("Ok", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                child: const Text("OK", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
               ),
             ),
           ],
@@ -370,14 +421,15 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
   }
 
   void _openGift() {
-    List<String> gifts = ["🌹", "💎", "👑", "🚗", "🏰", "🎁"];
+    List<String> gifts = ["🌹", "❤️", "🎁", "👑"];
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A0B30),
+      backgroundColor: const Color(0xFF1A0B38),
       builder: (c) => Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text("Gift Bhejo", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
             const SizedBox(height: 12),
@@ -388,15 +440,10 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
                 onTap: () {
                   Navigator.pop(context);
                   setState(() {
-                    chats.add({"name": "Yaar", "dp": "😎", "msg": "Gift bheja $g"});
+                    chats.add({"name": "Yaar", "dp": "🎁", "msg": "Gift bheja $g"});
                   });
                 },
-                child: Container(
-                  width: 60,
-                  height: 60,
-                  decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(14)),
-                  child: Center(child: Text(g, style: const TextStyle(fontSize: 28, decoration: TextDecoration.none))),
-                ),
+                child: Container(width: 60, height: 60, decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(14)), child: Center(child: Text(g, style: const TextStyle(fontSize: 28)))),
               )).toList(),
             ),
           ],
@@ -406,10 +453,10 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
   }
 
   void _openEmoji() {
-    List<String> emojis = ["😀", "😂", "❤️", "🔥", "👑", "🎉", "😎", "🥳"];
+    List<String> emojis = ["😂", "❤️", "🔥", "😍", "👏", "🥳"];
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A0B30),
+      backgroundColor: const Color(0xFF1A0B38),
       builder: (c) => Padding(
         padding: const EdgeInsets.all(16),
         child: Wrap(
@@ -422,12 +469,7 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
                 chats.add({"name": "Yaar", "dp": "😎", "msg": e});
               });
             },
-            child: Container(
-              width: 55,
-              height: 55,
-              decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(14)),
-              child: Center(child: Text(e, style: const TextStyle(fontSize: 28, decoration: TextDecoration.none))),
-            ),
+            child: Container(width: 55, height: 55, decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(14)), child: Center(child: Text(e, style: const TextStyle(fontSize: 28)))),
           )).toList(),
         ),
       ),
@@ -444,10 +486,10 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
             Container(
               padding: const EdgeInsets.all(9),
               decoration: BoxDecoration(color: active ? const Color(0xFFFFD700) : Colors.white10, shape: BoxShape.circle),
-              child: Text(icon, style: const TextStyle(fontSize: 18, decoration: TextDecoration.none)),
+              child: Text(icon, style: const TextStyle(fontSize: 18)),
             ),
             const SizedBox(height: 2),
-            Text(label, style: const TextStyle(color: Colors.white, fontSize: 9, decoration: TextDecoration.none)),
+            Text(label, style: const TextStyle(color: Colors.white, fontSize: 9)),
           ],
         ),
       ),
@@ -460,10 +502,8 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
       backgroundColor: const Color(0xFF14082A),
       appBar: AppBar(
         backgroundColor: const Color(0xFF14082A),
-        // Upar - Kone pe Gol DP + Naam + Teer wala + Add
         title: Row(
           children: [
-            // Kone pe Gol DP - ispe click karenge to Join List khulegi
             GestureDetector(
               onTap: _openMembersList,
               child: CircleAvatar(
@@ -478,20 +518,18 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
           ],
         ),
         actions: [
-          // Teer wala - + Person - ispe click karenge to Join List khulegi
           IconButton(onPressed: _openMembersList, icon: const Icon(Icons.person_add, color: Colors.white)),
         ],
       ),
       body: Column(
         children: [
-          // Upar ek Line me - Jo Online hoge unki DP - Fake hata diya
           Container(
             height: 52,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Colors.white12))),
             child: Row(
               children: [
-                const Text("🟢", style: TextStyle(fontSize: 14, decoration: TextDecoration.none)),
+                const Text("🟢", style: TextStyle(fontSize: 14)),
                 const SizedBox(width: 6),
                 Expanded(
                   child: online.isEmpty
@@ -503,11 +541,7 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
                             children: [
                               Container(
                                 margin: const EdgeInsets.only(right: 8),
-                                child: CircleAvatar(
-                                  radius: 18,
-                                  backgroundColor: const Color(0xFF2A1650),
-                                  child: Text(online[i][0].toUpperCase(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
-                                ),
+                                child: CircleAvatar(radius: 18, backgroundColor: const Color(0xFF2A1650), child: Text(online[i][0].toUpperCase(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13))),
                               ),
                               Positioned(
                                 right: 6,
@@ -518,24 +552,19 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
                           ),
                         ),
                 ),
-                GestureDetector(
-                  onTap: _openMembersList,
-                  child: const Text("Members", style: TextStyle(color: Color(0xFFFFD700), fontSize: 12, fontWeight: FontWeight.bold)),
-                ),
+                GestureDetector(onTap: _openMembersList, child: const Text("Members", style: TextStyle(color: Color(0xFFFFD700), fontSize: 12, fontWeight: FontWeight.bold))),
               ],
             ),
           ),
-          // Pura Field - Chat ke liye
           Expanded(
             child: chats.isEmpty
                 ? const Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text("💬", style: TextStyle(fontSize: 40, decoration: TextDecoration.none)),
+                        Text("💬", style: TextStyle(fontSize: 40)),
                         SizedBox(height: 8),
                         Text("Abhi koi Chat nahi hai", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                        SizedBox(height: 4),
                         Text("Neeche se Chat karo - Family Members Chat karenge", style: TextStyle(color: Colors.white60, fontSize: 12)),
                       ],
                     ),
@@ -548,7 +577,7 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          CircleAvatar(radius: 16, backgroundColor: const Color(0xFFFFD700), child: Text(chats[i]["dp"]!, style: const TextStyle(fontSize: 12, decoration: TextDecoration.none))),
+                          CircleAvatar(radius: 16, backgroundColor: const Color(0xFFFFD700), child: Text(chats[i]["dp"]!, style: const TextStyle(fontSize: 12))),
                           const SizedBox(width: 8),
                           Flexible(
                             child: Container(
@@ -558,7 +587,7 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
                                 TextSpan(
                                   children: [
                                     TextSpan(text: "${chats[i]["name"]}: ", style: const TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.bold, fontSize: 13)),
-                                    TextSpan(text: chats[i]["msg"]!, style: const TextStyle(color: Colors.white, fontSize: 13)),
+                                    TextSpan(text: chats[i]["msg"], style: const TextStyle(color: Colors.white, fontSize: 13)),
                                   ],
                                 ),
                               ),
@@ -577,14 +606,7 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
                   child: TextField(
                     controller: msgC,
                     style: const TextStyle(color: Colors.white),
-                    decoration: InputDecoration(
-                      hintText: "Chat likho...",
-                      hintStyle: const TextStyle(color: Colors.white38),
-                      filled: true,
-                      fillColor: Colors.white10,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    ),
+                    decoration: InputDecoration(hintText: "Chat likho...", hintStyle: const TextStyle(color: Colors.white38), filled: true, fillColor: Colors.white10, border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none), contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10)),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -596,28 +618,22 @@ class _FamilyDetailPageState extends State<FamilyDetailPage> {
                     });
                     msgC.clear();
                   },
-                  child: Container(
-                    padding: const EdgeInsets.all(11),
-                    decoration: const BoxDecoration(color: Color(0xFFFFD700), shape: BoxShape.circle),
-                    child: const Icon(Icons.send, size: 18, color: Colors.black),
-                  ),
+                  child: Container(padding: const EdgeInsets.all(11), decoration: const BoxDecoration(color: Color(0xFFFFD700), shape: BoxShape.circle), child: const Icon(Icons.send, size: 18, color: Colors.black)),
                 ),
               ],
             ),
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-            decoration: const BoxDecoration(color: Color(0xFF1A0B30)),
+            decoration: const BoxDecoration(color: Color(0xFF1A0B38)),
             child: Row(
               children: [
-                _bottomBtn("💬", "Chat", () {
-                  setState(() => selectedTab = "chat");
-                }, active: selectedTab == "chat"),
+                _bottomBtn("💬", "Chat", () { setState(() => selectedTab = "chat"); }, active: selectedTab == "chat"),
                 _bottomBtn("🖼️", "Gallery", _openGallery),
                 _bottomBtn("✅", "Task", _openTask),
                 _bottomBtn("📸", "Moment", _openMoment),
                 _bottomBtn("🎁", "Gift", _openGift),
-                _bottomBtn("😀", "Emoji", _openEmoji),
+                _bottomBtn("😍", "Emoji", _openEmoji),
               ],
             ),
           ),
