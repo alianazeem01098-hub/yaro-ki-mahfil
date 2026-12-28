@@ -15,8 +15,8 @@ class EmojiRoomPage extends StatefulWidget {
 }
 
 class _EmojiRoomPageState extends State<EmojiRoomPage> {
-  String? seatEmoji;
-  int? seatEmojiIndex;
+  // FIX - Nayi Seat Emoji - har seat pe alag emoji
+  Map<int, String> seatEmojis = {};
   String roomDP = "💎";
   String roomName = "Yaro Ki Mahfil";
   File? roomDPFile;
@@ -71,7 +71,6 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
     myUserName = UserData.name.value.isNotEmpty ? UserData.name.value : "Yaar";
     UserData.name.addListener(_onNameChanged);
     UserData.dpFile.addListener(_onDpChanged);
-    // FIX - Room me ghuste hi Supercar Entry 4 sec chalegi
     Future.delayed(const Duration(seconds: 4), () {
       if (mounted) setState(() => showEntry = false);
     });
@@ -129,6 +128,7 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
     });
   }
 
+  // FIX - Emoji kholo -> Tap karo -> Wahi emoji uski seat pe dikhega
   void openEmoji() {
     showModalBottomSheet(
       context: context,
@@ -137,12 +137,10 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
         onPick: (e) {
           Navigator.pop(context);
           int mySeat = seats.indexWhere((s) => s?["name"] == myUserName);
-          setState(() {
-            seatEmoji = e;
-            seatEmojiIndex = mySeat == -1 ? 0 : mySeat;
-          });
+          if (mySeat == -1) mySeat = 0;
+          setState(() => seatEmojis[mySeat] = e);
           Future.delayed(const Duration(seconds: 3), () {
-            if (mounted) setState(() { seatEmoji = null; seatEmojiIndex = null; });
+            if (mounted) setState(() => seatEmojis.remove(mySeat));
           });
         },
       ),
@@ -569,13 +567,14 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
               ),
             ],
           ),
-          if (seatEmoji != null && seatEmojiIndex == index)
+          // FIX - Seat pe bilkul upar bada Emoji - React karte hue
+          if (seatEmojis.containsKey(index))
             Positioned(
-              top: -10, right: -5,
+              top: -28, right: -8,
               child: Container(
-                padding: const EdgeInsets.all(4),
+                padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(color: Colors.black.withOpacity(0.45), shape: BoxShape.circle, border: Border.all(color: const Color(0xFFFFD700), width: 1.5)),
-                child: Text(seatEmoji!, style: const TextStyle(fontSize: 28, decoration: TextDecoration.none)),
+                child: Text(seatEmojis[index]!, style: const TextStyle(fontSize: 38, decoration: TextDecoration.none)),
               ),
             ),
         ],
@@ -690,6 +689,4 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
                         Flexible(
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                            decoration: BoxDecoration(color: Colors.black.withOpacity(0.45), borderRadius: BorderRadius.circular(14)),
-                            child: Text.rich(
-            
+                            decoration: BoxDecoration(color: Colors.black.withOpacity(0.45), borderRadius: BorderRadius.circular(14)
