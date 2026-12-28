@@ -34,7 +34,20 @@ class _RoomPageState extends State<RoomPage> {
     mySeat = p.getInt("room_seat_${widget.title}") ?? -1;
     myCoins = int.tryParse(p.getString("my_coins") ?? "100") ?? 100;
 
-    // FIX - Profile wali DP ko Room me bhi laga diya
+    // FIX 1 - Agar is Room ki DP / BG khaali hai to pichli wali le aao
+    if (roomDp.isEmpty) {
+      roomDp = p.getString("last_room_dp") ?? "";
+    }
+    if (roomBg.isEmpty) {
+      roomBg = p.getString("last_room_bg") ?? "";
+    }
+
+    // FIX 2 - Room ka Chat bhi wapas layenge
+    List<String>? savedChats = p.getStringList("room_chats_${widget.title}");
+    if (savedChats != null && savedChats.isNotEmpty) {
+      chats = savedChats;
+    }
+
     if (profileDp.isNotEmpty) {
       UserData.dpFile.value = File(profileDp);
     }
@@ -47,6 +60,15 @@ class _RoomPageState extends State<RoomPage> {
     await p.setString("room_bg_${widget.title}", roomBg);
     await p.setInt("room_seat_${widget.title}", mySeat);
     await p.setString("my_coins", myCoins.toString());
+    await p.setStringList("room_chats_${widget.title}", chats);
+
+    // FIX 3 - Pakka Save - Naam kuch bhi ho, DP / BG rahega
+    if (roomDp.isNotEmpty) {
+      await p.setString("last_room_dp", roomDp);
+    }
+    if (roomBg.isNotEmpty) {
+      await p.setString("last_room_bg", roomBg);
+    }
   }
 
   Future<void> _pickDp() async {
@@ -119,7 +141,6 @@ class _RoomPageState extends State<RoomPage> {
     await _save();
   }
 
-  // SEAT - YAHAN FIX KIYA HAI
   Widget _seatWidget(int i) {
     bool isMe = mySeat == i;
     return GestureDetector(
@@ -245,10 +266,11 @@ class _RoomPageState extends State<RoomPage> {
                 ),
                 const SizedBox(width: 8),
                 GestureDetector(
-                  onTap: () {
+                  onTap: () async {
                     if (c.text.trim().isEmpty) return;
                     setState(() { chats.add("Me: ${c.text.trim()}"); });
                     c.clear();
+                    await _save();
                   },
                   child: Container(
                     padding: const EdgeInsets.all(12),
