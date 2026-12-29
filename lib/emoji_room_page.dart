@@ -129,7 +129,7 @@ class _EmojiRoomPageState extends State<EmojiRoomPage> {
       context: context,
       backgroundColor: const Color(0xFF1A0B30),
       builder: (c) => EmojiBox(
-        onPick: (e) {
+        onEmojiSelected: (e) {
           Navigator.pop(context);
           int mySeat = seats.indexWhere((s) => s?["name"] == myUserName);
           if (mySeat == -1) mySeat = 0;
