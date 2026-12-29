@@ -22,8 +22,8 @@ class _RoomEntryPantherState extends State<RoomEntryPanther> {
         _controller.play();
       });
 
-    // 5 second baad gayab
-    Timer(Duration(seconds: 5), () {
+    // 4 sec baad panther apne aap hat jayega
+    Timer(const Duration(seconds: 4), () {
       if (mounted) setState(() => _show = false);
     });
   }
@@ -36,16 +36,15 @@ class _RoomEntryPantherState extends State<RoomEntryPanther> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_show) return SizedBox.shrink();
-    if (!_controller.value.isInitialized) return SizedBox.shrink();
+    if (!_show) return const SizedBox.shrink();
+    if (!_controller.value.isInitialized) return const SizedBox.shrink();
 
     return IgnorePointer(
       child: Center(
         child: SizedBox(
           height: 300,
           width: 300,
-          // Yahi line apne aap transparent karegi
-          // Kaala background gayab, sirf panther dikhega
+          // Yahi line transparent karegi - kaala background gayab, sirf panther dikhega
           child: ColorFiltered(
             colorFilter: ColorFilter.mode(
               Colors.black,
