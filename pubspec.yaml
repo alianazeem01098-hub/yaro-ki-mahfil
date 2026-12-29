@@ -31,8 +31,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-
-  assets:
-    - assets/supercar.json
-    - assets/Sad_Emoji_1.json
-    - assets/panther_entry.mp4
